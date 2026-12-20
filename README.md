@@ -7,7 +7,7 @@ input suara, jawaban bersuara, dan buat gambar. Dibuat oleh **Nelzz**, Pembuat/C
 
 ## Fitur
 
-- 💬 **Chat AI sungguhan** dengan riwayat percakapan (tersimpan di
+- 💬 **Chat AI sungguhan** — tombol **＋ Bikin Percakapan** dan **🗑 Hapus Percakapan** (dengan konfirmasi) selalu terlihat di topbar, termasuk di HP, dengan riwayat percakapan (tersimpan di
   `localStorage` browser), daftar percakapan di sidebar, chat baru, dan
   hapus percakapan.
 - 🎤 **Input suara** bahasa Indonesia (Web Speech API
