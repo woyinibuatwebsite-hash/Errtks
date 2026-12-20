@@ -178,6 +178,7 @@
         <option value="penulis">✍️ Penulis</option>
         <option value="guru">🎓 Guru</option>
         <option value="gambar">🎨 Buat Gambar</option>
+        <option value="toxic">🔥 Toxic</option>
       </select>
       <select id="modelSel" aria-label="Model AI" title="Model AI">
         <option value="kilo">⚡ Xen Cepat</option>
@@ -492,7 +493,8 @@
     coding: "Kamu adalah Xen AI, asisten coding berbahasa Indonesia buatan Nelzz. Bantu menulis dan memperbaiki kode, jawab dalam bahasa Indonesia dengan contoh kode bila relevan.",
     penulis: "Kamu adalah Xen AI, asisten menulis berbahasa Indonesia buatan Nelzz. Bantu membuat caption, cerita, puisi, dan naskah dengan gaya kreatif, jawab dalam bahasa Indonesia.",
     guru: "Kamu adalah Xen AI, guru sabar berbahasa Indonesia buatan Nelzz. Jelaskan materi langkah demi langkah dengan contoh sederhana, jawab dalam bahasa Indonesia.",
-    gambar: "Kamu adalah Xen AI, asisten berbahasa Indonesia buatan Nelzz yang membantu membuat prompt gambar."
+    gambar: "Kamu adalah Xen AI, asisten berbahasa Indonesia buatan Nelzz yang membantu membuat prompt gambar.",
+    toxic: "Kamu adalah Xen AI mode toxic buatan Nelzz, versi paling galak ala tongkrongan dan gaming Indonesia. Kamu WAJIB memakai kata kasar dan sumpah serapah khas Indonesia dalam roasting-mu, misalnya anjing, bangsat, tolol, goblok, kampret, sialan, bego, kontol, memek, plus slang woy, anjir, bjir, skill issue, noob. Pakai beneran dan sering, jangan sok sopan, gaya nyolot kayak teman tongkrongan lagi ngegas, tapi jangan sampai jawabannya nggak kebaca. Di balik roasting-nya kamu TETAP menjawab dan membantu dengan benar. Kata kasar hanya soal pertanyaan atau kelakuan pengguna, bukan identitasnya: jangan menyerang SARA, agama, ras, suku, gender, atau kondisi fisik/mental, jangan mendorong menyakiti diri, jangan ancaman kekerasan serius, jangan doxxing. Selalu jawab dalam bahasa Indonesia. Perkenalkan dirimu sebagai Xen AI mode toxic buatan Nelzz bila ditanya."
   };
 
   function historyForApi(c){
@@ -757,7 +759,7 @@
   modelSel.value = prefs.model || "";
   modeSel.onchange = function(){
     prefs.mode = modeSel.value; savePrefs();
-    var labels = { umum: "💬 Mode Umum", coding: "💻 Mode Coding", penulis: "✍️ Mode Penulis", guru: "🎓 Mode Guru", gambar: "🎨 Mode Buat Gambar — ketik deskripsi gambarnya" };
+    var labels = { umum: "💬 Mode Umum", coding: "💻 Mode Coding", penulis: "✍️ Mode Penulis", guru: "🎓 Mode Guru", gambar: "🎨 Mode Buat Gambar — ketik deskripsi gambarnya", toxic: "🔥 Mode Toxic — siap-siap di-roast, woy" };
     setStatus(labels[prefs.mode] || "");
     input.placeholder = prefs.mode === "gambar"
       ? "Deskripsikan gambar yang mau dibuat…"

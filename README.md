@@ -18,7 +18,9 @@ input suara, jawaban bersuara, dan buat gambar. Dibuat oleh Nelzz.
   on/off, tombol berhenti, dan tombol "Dengarkan" di tiap jawaban.
 - 🎨 **Buat gambar** dari prompt teks (mode Gambar, atau minta
   "buatkan gambar …" di chat).
-- 🎭 **Mode/persona:** Umum, Coding, Penulis, Guru, Buat Gambar.
+- 🎭 **Mode/persona:** Umum, Coding, Penulis, Guru, Buat Gambar, dan
+  🔥 Toxic (galak ala tongkrongan/gaming, suka nge-roast tapi tetap
+  menjawab dengan benar).
 - ⚡ **Pilihan penyedia:** Xen Cepat (Kilo Gateway `kilo-auto/free`)
   atau Xen Cadangan (Pollinations).
 - 🌙 **Tema gelap/terang**, responsif untuk HP, salin jawaban,
