@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xen AI — Asisten AI Serba Bisa</title>
+<meta name="description" content="Xen AI adalah landing page asisten AI modern: chat, buat gambar, buat video animasi, dan bantu coding dalam satu tempat.">
+<style>
+  :root{
+    --bg:#070812; --bg2:#0d0f24; --card:#12142e; --card2:#171a3a;
+    --text:#f2f3ff; --muted:#a6a9cf; --line:rgba(255,255,255,.09);
+    --grad:linear-gradient(92deg,#7c5cff,#00d4ff 55%,#ff5ca8);
+    --accent:#7c5cff; --accent2:#00d4ff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+  .glow{position:fixed;inset:0;pointer-events:none;z-index:0;background:
+    radial-gradient(700px 420px at 15% -5%,rgba(124,92,255,.35),transparent 60%),
+    radial-gradient(700px 420px at 90% 10%,rgba(0,212,255,.22),transparent 60%),
+    radial-gradient(600px 500px at 50% 110%,rgba(255,92,168,.16),transparent 60%)}
+  header,main,footer{position:relative;z-index:1}
+  nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+  .logo{font-size:1.5rem;font-weight:900;letter-spacing:.5px}
+  .logo span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .navlinks{display:flex;gap:26px;color:var(--muted);font-size:.95rem}
+  .navlinks a:hover{color:var(--text)}
+  .btn{display:inline-block;padding:12px 26px;border-radius:999px;font-weight:700;border:1px solid var(--line);transition:transform .15s ease,box-shadow .15s ease;cursor:pointer;background:transparent;color:var(--text);font-size:1rem}
+  .btn:hover{transform:translateY(-2px)}
+  .btn-grad{background:var(--grad);border:none;color:#fff;box-shadow:0 8px 30px rgba(124,92,255,.45)}
+  .hero{text-align:center;padding:76px 0 64px}
+  .badge{display:inline-block;padding:6px 16px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:.85rem;background:rgba(255,255,255,.04)}
+  .hero h1{font-size:clamp(2.6rem,7vw,4.6rem);line-height:1.08;font-weight:900;margin:22px 0 16px}
+  .hero h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);font-size:clamp(1rem,2.4vw,1.2rem);max-width:640px;margin:0 auto 32px}
+  .hero .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin-top:52px;color:var(--muted)}
+  .stats b{display:block;font-size:1.6rem;color:var(--text)}
+  section{padding:64px 0}
+  h2{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:900;text-align:center;margin-bottom:12px}
+  .sub{text-align:center;color:var(--muted);max-width:600px;margin:0 auto 40px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+  .card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:20px;padding:28px;transition:transform .15s ease,border-color .15s ease}
+  .card:hover{transform:translateY(-4px);border-color:rgba(124,92,255,.55)}
+  .icon{width:54px;height:54px;border-radius:16px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:1.6rem;margin-bottom:18px}
+  .card h3{font-size:1.2rem;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:.96rem}
+  .demo{background:var(--bg2);border:1px solid var(--line);border-radius:24px;max-width:760px;margin:0 auto;overflow:hidden}
+  .demo-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .dot{width:12px;height:12px;border-radius:50%}
+  .demo-head span{color:var(--muted);font-size:.9rem;margin-left:6px}
+  .chat{padding:22px;display:flex;flex-direction:column;gap:14px;min-height:280px;max-height:420px;overflow-y:auto}
+  .msg{max-width:82%;padding:12px 16px;border-radius:18px;font-size:.97rem;white-space:pre-wrap;word-break:break-word}
+  .msg.user{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:6px}
+  .msg.ai{align-self:flex-start;background:var(--card2);border:1px solid var(--line);border-bottom-left-radius:6px}
+  .msg small{display:block;opacity:.75;font-size:.75rem;margin-bottom:4px;font-weight:700;letter-spacing:.4px}
+  .chips{display:flex;gap:10px;flex-wrap:wrap;padding:0 22px 14px}
+  .chip{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);cursor:pointer;font-size:.88rem}
+  .chip:hover{color:var(--text);border-color:var(--accent)}
+  .demo-form{display:flex;gap:10px;padding:16px 22px 22px}
+  .demo-form input{flex:1;padding:13px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1rem;outline:none;min-width:0}
+  .demo-form input:focus{border-color:var(--accent)}
+  .note{text-align:center;color:var(--muted);font-size:.85rem;margin-top:16px}
+  .price{text-align:center;position:relative}
+  .price .amount{font-size:2.4rem;font-weight:900;margin:14px 0 4px}
+  .price .per{color:var(--muted);font-size:.9rem;margin-bottom:20px}
+  .price ul{list-style:none;text-align:left;color:var(--muted);margin:0 auto 26px;max-width:230px}
+  .price li{padding:6px 0}
+  .price li::before{content:"✓ ";color:var(--accent2);font-weight:900}
+  .price.pop{border-color:rgba(124,92,255,.7);box-shadow:0 16px 50px rgba(124,92,255,.3)}
+  .pop-tag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--grad);color:#fff;font-size:.78rem;font-weight:800;padding:5px 16px;border-radius:999px;white-space:nowrap}
+  details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;margin:0 auto 14px;max-width:760px}
+  summary{cursor:pointer;font-weight:700}
+  details p{color:var(--muted);margin-top:10px}
+  footer{border-top:1px solid var(--line);padding:36px 0;color:var(--muted);text-align:center;font-size:.92rem}
+  @media(max-width:640px){.navlinks{display:none}.hero{padding:48px 0 40px}section{padding:44px 0}}
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<header class="wrap">
+  <nav>
+    <a class="logo" href="#">Xen<span>AI</span></a>
+    <div class="navlinks">
+      <a href="#fitur">Fitur</a>
+      <a href="#demo">Demo</a>
+      <a href="#harga">Harga</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <a class="btn btn-grad" href="#demo">Coba Gratis</a>
+  </nav>
+
+  <div class="hero">
+    <span class="badge">✨ Asisten AI generasi baru</span>
+    <h1>Satu AI untuk<br><span class="grad">semua ide kamu</span></h1>
+    <p>Xen AI membantu kamu menulis, membuat gambar, membuat video animasi, dan coding — cukup ketik perintahnya, biar AI yang mengerjakan.</p>
+    <div class="cta">
+      <a class="btn btn-grad" href="#demo">Mulai Chat Sekarang</a>
+      <a class="btn" href="#fitur">Lihat Fitur</a>
+    </div>
+    <div class="stats">
+      <div><b>4-in-1</b>chat · gambar · video · kode</div>
+      <div><b>24/7</b>selalu siap membantu</div>
+      <div><b>Bahasa Indonesia</b>ngobrol santai, paham konteks</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="fitur">
+    <h2>Fitur Unggulan</h2>
+    <p class="sub">Semua alat kreatif dan produktivitas dalam satu tempat, tanpa perlu pindah-pindah aplikasi.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="icon">💬</div>
+        <h3>Chat AI</h3>
+        <p>Tanya apa saja, minta ringkasan, buat caption, naskah cerita, sampai ide konten. Dijawab cepat dengan bahasa yang natural.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🎨</div>
+        <h3>Buat Gambar</h3>
+        <p>Ubah teks jadi gambar: poster, cover video, ilustrasi karakter, sampai logo sederhana untuk proyek kamu.</p>
+      </div>
+      <div class="card">
+        <div class="icon">🎬</div>
+        <h3>Video &amp; Animasi</h3>
+        <p>Buat video animasi vertikal siap posting dari satu ide cerita, lengkap dengan dialog dan subtitle.</p>
+      </div>
+      <div class="card">
+        <div class="icon">💻</div>
+        <h3>Bantu Coding</h3>
+        <p>Buat website, perbaiki error, dan jelaskan kode langkah demi langkah — cocok untuk pemula maupun developer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <h2>Coba Demo Chat</h2>
+    <p class="sub">Klik contoh prompt di bawah atau ketik pesanmu sendiri untuk melihat contoh antarmuka Xen AI.</p>
+    <div class="demo">
+      <div class="demo-head">
+        <span class="dot" style="background:#ff5c5c"></span>
+        <span class="dot" style="background:#ffc65c"></span>
+        <span class="dot" style="background:#5cff8a"></span>
+        <span>Xen AI — demo antarmuka</span>
+      </div>
+      <div class="chat" id="chat">
+        <div class="msg ai"><small>XEN AI</small>Halo! Aku Xen AI 👋 Mau dibantu buat apa hari ini? Coba klik salah satu contoh prompt di bawah.</div>
+      </div>
+      <div class="chips">
+        <button class="chip" data-prompt="Buatkan caption buat video animasi kulkas jam 3 pagi">📝 Buat caption</button>
+        <button class="chip" data-prompt="Buatkan gambar poster kota masa depan">🎨 Buat gambar</button>
+        <button class="chip" data-prompt="Buatkan video animasi 3 menit gaya komedi keluarga">🎬 Buat video</button>
+        <button class="chip" data-prompt="Bantu aku bikin website portofolio">💻 Bantu coding</button>
+      </div>
+      <form class="demo-form" id="form">
+        <input id="input" type="text" placeholder="Ketik pesan ke Xen AI…" autocomplete="off" maxlength="300">
+        <button class="btn btn-grad" type="submit">Kirim</button>
+      </form>
+    </div>
+    <p class="note">Ini demo antarmuka di sisi klien dengan jawaban contoh — belum terhubung ke backend AI sungguhan.</p>
+  </section>
+
+  <section id="harga">
+    <h2>Pilih Paketmu</h2>
+    <p class="sub">Mulai gratis, naik kelas kapan saja saat kebutuhanmu bertambah.</p>
+    <div class="grid">
+      <div class="card price">
+        <h3>Gratis</h3>
+        <div class="amount">Rp0</div>
+        <div class="per">selamanya</div>
+        <ul>
+          <li>Chat AI dasar</li>
+          <li>10 gambar / hari</li>
+          <li>1 video pendek / hari</li>
+          <li>Bantuan coding dasar</li>
+        </ul>
+        <a class="btn" href="#demo">Mulai Gratis</a>
+      </div>
+      <div class="card price pop">
+        <span class="pop-tag">PALING POPULER</span>
+        <h3>Pro</h3>
+        <div class="amount">Rp49rb</div>
+        <div class="per">per bulan</div>
+        <ul>
+          <li>Chat AI tanpa batas wajar</li>
+          <li>Gambar resolusi tinggi</li>
+          <li>Video animasi lebih panjang</li>
+          <li>Prioritas antrean render</li>
+          <li>Tanpa watermark</li>
+        </ul>
+        <a class="btn btn-grad" href="#demo">Pilih Pro</a>
+      </div>
+      <div class="card price">
+        <h3>Tim</h3>
+        <div class="amount">Rp149rb</div>
+        <div class="per">per bulan / tim</div>
+        <ul>
+          <li>Semua fitur Pro</li>
+          <li>5 akun anggota</li>
+          <li>Ruang kerja bersama</li>
+          <li>Dukungan prioritas</li>
+        </ul>
+        <a class="btn" href="#demo">Pilih Tim</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>Tanya Jawab</h2>
+    <p class="sub">Pertanyaan yang paling sering ditanyakan tentang Xen AI.</p>
+    <details>
+      <summary>Apakah Xen AI bisa bahasa Indonesia?</summary>
+      <p>Bisa banget. Xen AI dirancang untuk ngobrol santai dalam bahasa Indonesia, termasuk bahasa gaul sehari-hari.</p>
+    </details>
+    <details>
+      <summary>Apakah demo di halaman ini AI sungguhan?</summary>
+      <p>Belum. Demo di atas hanya contoh antarmuka dengan jawaban contoh yang berjalan di browser kamu, untuk menunjukkan tampilan dan alur chat-nya.</p>
+    </details>
+    <details>
+      <summary>Video animasi seperti apa yang bisa dibuat?</summary>
+      <p>Video vertikal 9:16 siap posting, misalnya animasi komedi keluarga dengan dialog dan subtitle, dari satu ide cerita yang kamu tulis.</p>
+    </details>
+    <details>
+      <summary>Bagaimana cara mulai?</summary>
+      <p>Klik tombol “Coba Gratis”, tulis perintahmu, dan Xen AI akan membantu. Paket gratis tidak perlu kartu kredit.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong>Xen AI</strong> — dibuat dengan ❤️ oleh Nelzz</p>
+    <p style="margin-top:6px">© 2026 Xen AI. Halaman demo statis, di-hosting dengan GitHub Pages.</p>
+  </div>
+</footer>
+
+<script>
+  var chat = document.getElementById('chat');
+  var form = document.getElementById('form');
+  var input = document.getElementById('input');
+
+  var answers = [
+    { k: ['caption'], a: 'Siap! Ini contoh caption-nya:\n\n"Kulkas berbunyi jam 3 pagi… dikira hantu, ternyata isinya lagi rapat darurat! 😱🥚 Tonton sampai akhir!"\n\n#animasi #komedi #fyp' },
+    { k: ['gambar', 'poster', 'logo', 'ilustrasi'], a: 'Oke, aku buatkan gambarnya 🎨\n\nPrompt yang kupakai: "poster kota masa depan, lampu neon ungu dan biru, gaya sinematik". Di versi penuh, hasilnya muncul di sini dalam beberapa detik.' },
+    { k: ['video', 'animasi'], a: 'Gas! 🎬 Aku siapkan video animasi vertikal 9:16 dari idemu, lengkap dengan dialog bahasa Indonesia dan subtitle besar. Di versi penuh kamu tinggal menunggu render selesai lalu unduh MP4-nya.' },
+    { k: ['website', 'coding', 'kode', 'portofolio', 'html'], a: 'Siap, kita bikin bareng 💻\n\nStruktur website portofolio sederhana:\n1. Hero — nama + foto + tombol kontak\n2. Tentang saya\n3. Galeri proyek\n4. Kontak\n\nMau kubuatkan file index.html-nya sekalian?' },
+    { k: ['harga', 'paket', 'pro', 'gratis'], a: 'Ada 3 paket: Gratis (Rp0), Pro (Rp49rb/bulan, paling populer), dan Tim (Rp149rb/bulan). Detailnya ada di bagian Harga di halaman ini 👇' },
+    { k: ['halo', 'hai', 'hello', 'pagi', 'siang', 'malam'], a: 'Halo juga! 👋 Senang ketemu kamu. Mau buat caption, gambar, video animasi, atau dibantu coding hari ini?' }
+  ];
+
+  function addMsg(text, who) {
+    var div = document.createElement('div');
+    div.className = 'msg ' + who;
+    if (who === 'ai') {
+      var s = document.createElement('small');
+      s.textContent = 'XEN AI';
+      div.appendChild(s);
+    }
+    div.appendChild(document.createTextNode(text));
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+    return div;
+  }
+
+  function reply(prompt) {
+    var lower = prompt.toLowerCase();
+    var found = null;
+    for (var i = 0; i < answers.length; i++) {
+      for (var j = 0; j < answers[i].k.length; j++) {
+        if (lower.indexOf(answers[i].k[j]) !== -1) { found = answers[i].a; break; }
+      }
+      if (found) break;
+    }
+    if (!found) {
+      found = 'Menarik! Di versi penuh, Xen AI akan memproses permintaan "' + prompt + '" dan memberikan hasilnya di sini. Untuk demo ini, coba kata kunci: caption, gambar, video, atau website 😉';
+    }
+    var typing = addMsg('Xen AI sedang mengetik…', 'ai');
+    setTimeout(function () {
+      typing.remove();
+      addMsg(found, 'ai');
+    }, 700);
+  }
+
+  function send(text) {
+    var t = (text || '').trim();
+    if (!t) return;
+    addMsg(t, 'user');
+    reply(t);
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    send(input.value);
+    input.value = '';
+    input.focus();
+  });
+
+  var chips = document.querySelectorAll('.chip');
+  for (var c = 0; c < chips.length; c++) {
+    chips[c].addEventListener('click', function () { send(this.getAttribute('data-prompt')); });
+  }
+</script>
+</body>
+</html>
