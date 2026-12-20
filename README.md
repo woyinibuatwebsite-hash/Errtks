@@ -72,3 +72,31 @@ npx vercel dev
 ```
 
 Deploy production saat ini ada di Vercel project `xen-ai-errtks`.
+
+## Upgrade 50x (20 Des 2026)
+
+- 🎨 **Desain premium:** glassmorphism, avatar "X" bergradien, orb hero
+  melayang, scrollbar gradien, bubble & animasi pesan lebih halus,
+  indikator status server online (titik hijau) di topbar.
+- 🎭 **12 mode:** Umum, Coding, Penulis, Guru, Buat Gambar,
+  🧠 Mikir Mendalam, 🎭 Roleplay, 🌐 Penerjemah, 📝 Ringkas,
+  💡 Ide Konten, 🎮 Teman Mabar, dan 🔥 Toxic — semua mengenali
+  Nelzz sebagai Pembuat/Creator.
+- ⌨️ **Efek ketik (typewriter)** jawaban dengan tombol ⏹ Stop;
+  kecepatan ketik bisa diatur.
+- 📚 **Perpustakaan prompt** 6 kategori, klik langsung terkirim.
+- ⚙️ **Pengaturan lengkap:** ukuran font, efek/kecepatan ketik,
+  ukuran & gaya gambar (anime/foto realistis/3D/cyberpunk/cat air/
+  pixel art), ekspor/impor riwayat JSON, reset semua data.
+- 📊 **Statistik sidebar:** jumlah percakapan, pesan, kata, dan
+  streak harian.
+- 📱 **PWA penuh:** service worker (cache shell + fallback offline),
+  ikon PNG 192/512, tombol Install bila browser mendukung.
+- 🖼 **Gambar:** pilihan ukuran (kotak/lebar/potret) dan gaya,
+  seed acak, galeri lokal.
+- 🎤 **Suara:** visualizer gelombang saat mendengarkan/berbicara.
+- 💬 **Kualitas chat:** tombol Lanjutkan / Sederhanakan /
+  Terjemahkan, reaksi emoji per jawaban, timestamp pesan,
+  pin / arsip / duplikat percakapan.
+- 🩺 **Backend:** `GET /api/health` dan `GET /api/models` internal
+  untuk status UI; `POST /api/chat` tetap kompatibel.
