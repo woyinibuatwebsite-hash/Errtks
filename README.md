@@ -1,7 +1,7 @@
 # Xen AI
 
 Website AI berbahasa Indonesia yang bisa diajak ngomong — chat sungguhan,
-input suara, jawaban bersuara, dan buat gambar. Dibuat oleh Nelzz.
+input suara, jawaban bersuara, dan buat gambar. Dibuat oleh **Nelzz**, Pembuat/Creator Xen AI (role tertinggi). Xen AI mengenali Nelzz sebagai Pembuatnya di semua mode; tanpa login, pengakuan itu berdasarkan pengakuan pengguna di chat, bukan verifikasi identitas teknis.
 
 **Live:** https://xen-ai-errtks.vercel.app/
 
