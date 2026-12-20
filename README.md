@@ -1,22 +1,72 @@
 # Xen AI
 
-Landing page statis untuk **Xen AI** — asisten AI serba bisa berbahasa Indonesia:
-chat, buat gambar, buat video animasi, dan bantu coding dalam satu tempat.
+Website AI berbahasa Indonesia yang bisa diajak ngomong — chat sungguhan,
+input suara, jawaban bersuara, dan buat gambar. Dibuat oleh Nelzz.
 
-## Isi repo
+**Live:** https://xen-ai-errtks.vercel.app/
 
-- `index.html` — satu halaman lengkap (CSS & JavaScript inline, tanpa aset eksternal),
-  berisi hero, fitur, demo chat antarmuka dengan jawaban contoh, harga, dan FAQ.
-- `README.md` — file ini.
+## Fitur
 
-Demo chat di halaman ini hanya contoh antarmuka di sisi klien dan belum terhubung
-ke backend AI sungguhan.
+- 💬 **Chat AI sungguhan** dengan riwayat percakapan (tersimpan di
+  `localStorage` browser), daftar percakapan di sidebar, chat baru, dan
+  hapus percakapan.
+- 🎤 **Input suara** bahasa Indonesia (Web Speech API
+  `SpeechRecognition`, `id-ID`) — tap mikrofon, ngomong, langsung terkirim.
+  Paling baik di Chrome/Edge; browser lain menampilkan pesan bila tidak
+  mendukung.
+- 🔊 **Jawaban bersuara** (`speechSynthesis`, `id-ID`) dengan toggle
+  on/off, tombol berhenti, dan tombol "Dengarkan" di tiap jawaban.
+- 🎨 **Buat gambar** dari prompt teks (mode Gambar, atau minta
+  "buatkan gambar …" di chat).
+- 🎭 **Mode/persona:** Umum, Coding, Penulis, Guru, Buat Gambar.
+- ⚡ **Pilihan penyedia:** Xen Cepat (Kilo Gateway `kilo-auto/free`)
+  atau Xen Cadangan (Pollinations).
+- 🌙 **Tema gelap/terang**, responsif untuk HP, salin jawaban,
+  indikator mengetik, Enter untuk kirim / Shift+Enter baris baru.
+- 🚀 **Upgrade 10x:** markdown + syntax highlight dengan tombol salin
+  kode, ekspor percakapan (.txt/.md), pencarian riwayat, ganti nama
+  percakapan, regenerasi jawaban, edit pesan terakhir, statistik
+  kata/karakter, pintasan keyboard (Ctrl+K, Ctrl+/, Esc), PWA
+  (manifest + ikon, bisa di-install), SEO/Open Graph, halaman 404,
+  mode fokus/fullscreen, pengaturan kecepatan/nada/pilihan suara TTS,
+  mode ngobrol suara berkelanjutan, unggah file teks untuk dibaca AI,
+  dan galeri gambar hasil generate yang tersimpan lokal.
 
-## Menjalankan
+## Cara kerja
 
-Buka `index.html` langsung di browser, atau aktifkan GitHub Pages
-(Settings → Pages → Deploy from a branch → `main` / root) lalu kunjungi:
+- `index.html` — seluruh antarmuka (HTML/CSS/JS inline, tanpa aset
+  eksternal).
+- `api/chat.js` — Vercel serverless function. Menerima
+  `POST { messages: [{role, content}], mode, model }`, memberi system
+  prompt Xen AI sesuai mode, memanggil API AI gratis tanpa key
+  (utama: Kilo Gateway `https://api.kilo.ai/api/gateway/chat/completions`
+  model `kilo-auto/free`; cadangan: Pollinations
+  `https://text.pollinations.ai/…`), dan mengembalikan JSON `{ reply }`.
+  Input divalidasi dan dibatasi (maks. 20 pesan, 4.000 karakter/pesan).
+- Gambar dibuat lewat `https://image.pollinations.ai/prompt/…`.
+- Bila backend gagal, browser mencoba memanggil Kilo lalu Pollinations
+  langsung (IP pengguna sendiri); bila tetap gagal, chat menampilkan
+  jawaban cadangan lokal agar tidak mati total.
+- `manifest.json` + `icon.svg` — PWA agar bisa di-install.
+- `404.html` — halaman tidak ditemukan.
 
-https://woyinibuatwebsite-hash.github.io/Errtks/
+## Catatan
 
-Dibuat oleh Nelzz.
+Chat memakai API AI gratis tanpa API key (Kilo Gateway, cadangan
+Pollinations) dan gambar memakai Pollinations. Kecepatan dan
+ketersediaannya bisa berubah sewaktu-waktu — endpoint teks klasik
+Pollinations sendiri sedang error di sisi mereka sejak 2026-12-15,
+karena itu Kilo dijadikan jalur utama. Bila kena batas pemakaian
+gratis, tunggu sebentar lalu kirim lagi.
+
+## Menjalankan lokal
+
+Buka `index.html` langsung di browser untuk antarmukanya (chat akan
+memakai jalur cadangan langsung ke Pollinations), atau jalankan dengan
+Vercel CLI agar `api/chat.js` ikut berjalan:
+
+```bash
+npx vercel dev
+```
+
+Deploy production saat ini ada di Vercel project `xen-ai-errtks`.

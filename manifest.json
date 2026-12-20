@@ -1,0 +1,14 @@
+{
+  "name": "Xen AI — Asisten AI Serba Bisa",
+  "short_name": "Xen AI",
+  "description": "Chat AI berbahasa Indonesia yang bisa diajak ngomong pakai suara, buat gambar, bantu coding, menulis, dan belajar.",
+  "lang": "id",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070812",
+  "theme_color": "#070812",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
