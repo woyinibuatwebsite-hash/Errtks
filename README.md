@@ -100,3 +100,26 @@ Deploy production saat ini ada di Vercel project `xen-ai-errtks`.
   pin / arsip / duplikat percakapan.
 - 🩺 **Backend:** `GET /api/health` dan `GET /api/models` internal
   untuk status UI; `POST /api/chat` tetap kompatibel.
+
+## Upgrade 100x (20 Des 2026)
+
+- 🎨 **Tema aksen** Ungu/Biru/Hijau/Oranye/Pink + **wallpaper chat**
+  (grid/titik/aurora), tersimpan di browser.
+- 📖 **Mode fokus membaca**, 🔍 cari & lompat ke pesan dalam
+  percakapan, 🕐 jam lokal di topbar.
+- ⌨️ **Perintah slash & lokal (instan, tanpa API):** `/hitung 12*8`,
+  `/konversi 5 km ke m`, `/gambar …`, `/ringkas …`, `/terjemah …`,
+  `/toxic …`, `/baru`, `/hapus`, `/jam`, `/catatan`, `/prompt`,
+  plus `tambah tugas: …` dan `lihat tugas`.
+- 📝 **Catatan tempel** dan ✅ **daftar tugas** lokal (modal + chat).
+- 📖 **Kamus mini** istilah dengan pencarian.
+- ↪️ **Saran balasan lanjutan** di bawah jawaban AI terakhir
+  (termasuk kuis/flashcard di mode Guru).
+- 📚 Prompt library bertambah kategori Kuis & Flashcard dan
+  Nama & Logo.
+- ⬇ **Ekspor HTML** rapi dan 🔗 **bagikan** percakapan
+  (Web Share / salin teks).
+- ✨ **Partikel latar** ringan yang bisa dimatikan, 🔔 suara
+  notifikasi opsional, 🪫 mode hemat data (matikan efek ketik &
+  partikel), deteksi bahasa sederhana untuk TTS (id/en).
+- ℹ️ Halaman **Tentang Xen AI** — dibuat oleh Nelzz, Pembuat/Creator.

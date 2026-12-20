@@ -198,10 +198,31 @@
   @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
   .typing i{width:9px;height:9px}
   @media(max-width:640px){.status-dot span{display:none}.topbar{gap:7px;padding:10px}.bubble{max-width:88%}}
+
+  /* ===== Upgrade 100x ===== */
+  body.accent-biru{--grad:linear-gradient(92deg,#2563eb,#06b6d4 55%,#38bdf8);--accent:#2563eb;--accent2:#06b6d4;--user-bubble:linear-gradient(135deg,#2563eb,#0891b2)}
+  body.accent-hijau{--grad:linear-gradient(92deg,#059669,#22c55e 55%,#a3e635);--accent:#059669;--accent2:#22c55e;--user-bubble:linear-gradient(135deg,#059669,#16a34a)}
+  body.accent-oranye{--grad:linear-gradient(92deg,#ea580c,#f59e0b 55%,#ef4444);--accent:#ea580c;--accent2:#f59e0b;--user-bubble:linear-gradient(135deg,#ea580c,#d97706)}
+  body.accent-pink{--grad:linear-gradient(92deg,#db2777,#ec4899 55%,#a855f7);--accent:#db2777;--accent2:#ec4899;--user-bubble:linear-gradient(135deg,#db2777,#9333ea)}
+  .chat-scroll.wall-grid{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:34px 34px}
+  .chat-scroll.wall-dots{background-image:radial-gradient(var(--muted) 1px,transparent 1.4px);background-size:24px 24px}
+  .chat-scroll.wall-aurora{background:radial-gradient(600px 300px at 20% 0%,rgba(124,92,255,.25),transparent 60%),radial-gradient(600px 300px at 90% 30%,rgba(0,212,255,.18),transparent 60%)}
+  body.reading .sidebar,body.reading .topbar{display:none}
+  body.reading .chat-inner,body.reading .composer{max-width:680px}
+  #particles{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+  .followups{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .followups button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:6px 12px;font-size:.83rem;font-weight:700}
+  .followups button:hover{color:var(--text);border-color:var(--accent)}
+  .note-area{width:100%;min-height:180px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--text);padding:12px;font-family:inherit}
+  .todo-row{display:flex;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+  .todo-row.done span{text-decoration:line-through;color:var(--muted)}
+  .todo-row button{margin-left:auto;border:none;background:transparent;color:var(--danger);font-size:1rem}
+  .clock-chip{font-size:.82rem;font-weight:800;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:var(--card);white-space:nowrap}
+  mark{background:#f5b301;color:#111;border-radius:3px}
 </style>
 </head>
 <body>
-<div class="glow"></div>
+<div class="glow"></div><canvas id="particles" aria-hidden="true"></canvas>
 <div class="app">
   <aside class="sidebar" id="sidebar">
     <div class="logo">Xen<span>AI</span><small>Chat AI • Suara • Gambar</small></div>
@@ -214,6 +235,10 @@
       <button id="btnGallery" title="Galeri gambar hasil generate">🖼 Galeri</button>
       <button id="btnPrompts" title="Perpustakaan prompt">📚 Prompt</button>
       <button id="btnInstall" title="Install Xen AI sebagai aplikasi" hidden>📲 Install</button>
+      <button id="btnNotes" title="Catatan tempel lokal">📝 Catatan</button>
+      <button id="btnTodo" title="Daftar tugas lokal">✅ Tugas</button>
+      <button id="btnGlossary" title="Kamus mini istilah">📖 Kamus</button>
+      <button id="btnAbout" title="Tentang Xen AI">ℹ️ Tentang</button>
     </div>
     <div class="side-stats" id="sideStats" aria-label="Statistik penggunaan"></div>
     <div class="conv-list" id="convList"></div>
@@ -244,6 +269,9 @@
         <option value="kilo">⚡ Xen Cepat</option>
         <option value="pollinations">🧠 Xen Cadangan</option>
       </select>
+      <span class="clock-chip" id="clockChip" title="Jam lokal">🕐 --:--</span>
+      <button class="icon-btn" id="btnReading" title="Mode fokus membaca">📖 Fokus</button>
+      <button class="icon-btn" id="btnFind" title="Cari di percakapan ini">🔍</button>
       <span class="status-dot" id="statusDot" title="Status server Xen AI"><i></i><span>Mengecek…</span></span>
       <div class="spacer"></div>
       <button class="icon-btn" id="btnVoice" title="Suara jawaban AI">🔊 Suara: On</button>
@@ -266,6 +294,13 @@
         <label>Kecepatan ketik <input type="range" id="typeSpeedRange" min="5" max="60" step="5"> <span id="typeSpeedVal"></span></label>
         <label>Ukuran gambar <select id="imgSizeSel"><option value="1024x1024">Kotak 1024×1024</option><option value="1024x576">Lebar 1024×576</option><option value="576x1024">Potret 576×1024</option><option value="768x768">Kotak 768×768</option></select></label>
         <label>Gaya gambar <select id="imgStyleSel"><option value="">Tanpa gaya khusus</option><option value=", anime style, vibrant">Anime</option><option value=", photorealistic, ultra detailed">Foto realistis</option><option value=", 3d render, pixar style">3D</option><option value=", cyberpunk, neon lights">Cyberpunk</option><option value=", watercolor painting">Cat air</option><option value=", pixel art">Pixel art</option></select></label>
+        <label>Warna aksen <select id="accentSel"><option value="">Ungu (bawaan)</option><option value="biru">Biru</option><option value="hijau">Hijau</option><option value="oranye">Oranye</option><option value="pink">Pink</option></select></label>
+        <label>Wallpaper chat <select id="wallSel"><option value="">Polos</option><option value="wall-grid">Grid</option><option value="wall-dots">Titik</option><option value="wall-aurora">Aurora</option></select></label>
+        <label><input type="checkbox" id="particlesChk"> Animasi partikel latar</label>
+        <label><input type="checkbox" id="soundChk"> Suara notifikasi jawaban</label>
+        <label><input type="checkbox" id="saverChk"> Mode hemat data</label>
+        <button class="icon-btn" id="btnExportHtml">⬇ Ekspor HTML</button>
+        <button class="icon-btn" id="btnShare">🔗 Bagikan (salin teks)</button>
         <button class="icon-btn" id="btnExportJson">⬇ Ekspor riwayat JSON</button>
         <button class="icon-btn" id="btnImportJson">⬆ Impor riwayat JSON</button>
         <input type="file" id="importInput" accept=".json,application/json" hidden>
@@ -279,7 +314,7 @@
 
     <div class="composer-wrap">
       <div class="composer">
-        <textarea id="input" rows="1" maxlength="4000" placeholder="Ketik pesan ke Xen AI… atau tap 🎤 lalu ngomong"></textarea>
+        <textarea id="input" rows="1" maxlength="4000" placeholder="Ketik pesan… /hitung 12*8 • /gambar kucing • /baru • atau tap 🎤"></textarea>
         <div class="composer-bar">
           <button class="mic-btn" id="btnMic" title="Ngomong ke Xen AI" aria-label="Input suara">🎤</button>
           <button class="attach-btn" id="btnAttach" title="Unggah file teks untuk dibaca AI">📎</button>
@@ -305,6 +340,26 @@
     <div class="gallery-grid" id="galleryGrid"></div>
   </div>
 </div>
+<div class="modal" id="notesModal" role="dialog" aria-label="Catatan"><div class="modal-card">
+  <div style="display:flex;align-items:center;gap:10px"><h2>📝 Catatan Tempel</h2><div style="flex:1"></div><button class="icon-btn" data-close="notesModal">✕ Tutup</button></div>
+  <p style="color:var(--muted);font-size:.9rem;margin:8px 0">Tersimpan otomatis di browser ini.</p>
+  <textarea class="note-area" id="notesArea" placeholder="Tulis catatanmu di sini…"></textarea></div></div>
+<div class="modal" id="todoModal" role="dialog" aria-label="Daftar tugas"><div class="modal-card">
+  <div style="display:flex;align-items:center;gap:10px"><h2>✅ Daftar Tugas</h2><div style="flex:1"></div><button class="icon-btn" data-close="todoModal">✕ Tutup</button></div>
+  <p style="color:var(--muted);font-size:.9rem;margin:8px 0">Atau lewat chat: ketik <b>tambah tugas: beli kopi</b> / <b>lihat tugas</b>.</p>
+  <div style="display:flex;gap:8px"><input class="search-box" id="todoInput" placeholder="Tugas baru…"><button class="btn-new" id="btnAddTodo" style="padding:10px 18px">Tambah</button></div>
+  <div id="todoList" style="margin-top:10px"></div></div></div>
+<div class="modal" id="glossaryModal" role="dialog" aria-label="Kamus mini"><div class="modal-card">
+  <div style="display:flex;align-items:center;gap:10px"><h2>📖 Kamus Mini</h2><div style="flex:1"></div><button class="icon-btn" data-close="glossaryModal">✕ Tutup</button></div>
+  <input class="search-box" id="glossarySearch" placeholder="Cari istilah… (API, AI, HTML, dll)" style="margin:12px 0">
+  <div id="glossaryList"></div></div></div>
+<div class="modal" id="aboutModal" role="dialog" aria-label="Tentang Xen AI"><div class="modal-card" style="text-align:center">
+  <div class="orb" style="width:84px;height:84px;margin:0 auto 10px;border-radius:28px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:2.6rem;font-weight:900;color:#fff">X</div>
+  <h2>Xen AI</h2>
+  <p style="color:var(--muted);margin:10px 0">Asisten AI berbahasa Indonesia: 12 mode, suara, gambar, prompt library, catatan, tugas, dan PWA.</p>
+  <p>👑 Dibuat oleh <b>Nelzz</b> — Pembuat/Creator Xen AI (role tertinggi).</p>
+  <p style="color:var(--muted);font-size:.88rem;margin:10px 0">Chat memakai API AI gratis (Kilo, cadangan Pollinations). Data percakapan tersimpan lokal di browser kamu.</p>
+  <button class="icon-btn" data-close="aboutModal">✕ Tutup</button></div></div>
 <div class="modal" id="promptModal" role="dialog" aria-label="Perpustakaan prompt">
   <div class="modal-card">
     <div style="display:flex;align-items:center;gap:10px"><h2 style="font-size:1.3rem">📚 Perpustakaan Prompt</h2><div style="flex:1"></div>
@@ -333,7 +388,7 @@
   var sidebar = document.getElementById("sidebar");
   var scrim = document.getElementById("scrim");
 
-  var prefs = { voice: true, theme: "dark", mode: "umum", model: "kilo", rate: 1.02, pitch: 1, voiceURI: "", continuous: false, fontSize: "0.98rem", typewriter: true, typeSpeed: 25, imgSize: "1024x1024", imgStyle: "" };
+  var prefs = { voice: true, theme: "dark", mode: "umum", model: "kilo", rate: 1.02, pitch: 1, voiceURI: "", continuous: false, fontSize: "0.98rem", typewriter: true, typeSpeed: 25, imgSize: "1024x1024", imgStyle: "", accent: "", wallpaper: "", particles: true, notifySound: false, dataSaver: false };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(LS_PREFS) || "{}")); } catch(e){}
   var conversations = [];
   try { conversations = JSON.parse(localStorage.getItem(LS_CONVS) || "[]"); } catch(e){ conversations = []; }
@@ -526,6 +581,16 @@
         actions.appendChild(regenBtn);
       }
       bubble.appendChild(actions);
+      if (conv && idx === conv.messages.length - 1 && m.type !== "image") {
+        var fu=document.createElement("div"); fu.className="followups";
+        var ideas = prefs.mode==="guru" ? ["Buatkan kuis dari materi tadi","Buatkan flashcard dari materi tadi","Kasih contoh lain dong"]
+          : prefs.mode==="ide" ? ["Buatkan caption-nya sekalian","Kasih 5 ide lagi","Buatkan jadwal postingnya"]
+          : prefs.mode==="coding" ? ["Jelaskan kodenya baris per baris","Buatkan versi lebih singkat","Tambahkan contoh pemakaiannya"]
+          : ["Jelaskan lebih dalam","Kasih contohnya dong","Ringkas jadi 3 poin"];
+        ideas.forEach(function(t){ var b=document.createElement("button"); b.textContent="↪ "+t;
+          b.onclick=function(){ sendMessage(t,false); }; fu.appendChild(b); });
+        bubble.appendChild(fu);
+      }
     }
     row.appendChild(av);
     row.appendChild(bubble);
@@ -715,6 +780,7 @@
     text = String(text || "").trim();
     if (!text || busy) return;
     lastInputWasVoice = !!viaVoice;
+    if (handleLocalCommand(text)) return;
     var c = ensureConv();
     c.messages.push({ role: "user", text: text, ts: Date.now() });
     if (c.messages.length === 1 || c.title === "Chat baru") c.title = text.slice(0, 42);
@@ -737,10 +803,11 @@
         c.messages.push(msg); c.updated = Date.now();
         saveConvs(); renderSidebar(); renderChat();
         busy = false; btnSend.disabled = false; setStatus("");
+        if (prefs.notifySound) beep();
         if (prefs.voice || lastInputWasVoice) speak(msg.text || "Ini gambarnya, sudah jadi!");
         input.focus();
       }
-      if (prefs.typewriter && msg.role === "ai" && msg.type !== "image" && msg.text && msg.text.length > 40) {
+      if (!prefs.dataSaver && prefs.typewriter && msg.role === "ai" && msg.type !== "image" && msg.text && msg.text.length > 40) {
         var row=document.createElement("div"); row.className="row ai";
         row.innerHTML='<div class="avatar">X</div><div class="bubble"><span class="who">XEN AI</span><div class="tw"></div></div>';
         chatInner.appendChild(row); scrollBottom();
@@ -821,7 +888,7 @@
     var chunks = clean.match(/[^.!?…]+[.!?…]*/g) || [clean];
     chunks.forEach(function(chunk, ci){
       var u = new SpeechSynthesisUtterance(chunk.trim());
-      u.lang = "id-ID";
+      u.lang = /\b(the|and|you|your|this|that|with|from|have|will)\b/i.test(clean) && !/\b(yang|dan|untuk|dengan|adalah|tidak|kamu)\b/i.test(clean) ? "en-US" : "id-ID";
       var v = pickVoice();
       if (v) u.voice = v;
       u.rate = prefs.rate || 1.02;
@@ -1230,6 +1297,8 @@
     ["🎓 Belajar",["Jelaskan fotosintesis dengan contoh sehari-hari","Ajari aku matematika dasar langkah demi langkah","Buatkan kuis bahasa Inggris 5 soal untukku","Ringkas sejarah kemerdekaan Indonesia jadi 5 poin"]],
     ["💡 Ide & Konten",["Kasih 10 ide konten TikTok yang lagi tren","Buatkan hook video 3 detik pertama yang bikin penasaran","Ide bisnis modal kecil untuk anak muda","Buatkan jadwal konten seminggu untuk kreator pemula"]],
     ["🎨 Gambar",["Buatkan gambar kota futuristik di malam hari","Buatkan gambar kucing astronot di bulan","Buatkan gambar pemandangan gunung saat matahari terbit","Buatkan gambar robot lucu sedang minum kopi"]],
+    ["🎓 Kuis & Flashcard",["Buatkan kuis 5 soal tentang tata surya, tanya satu per satu","Buatkan flashcard kosakata bahasa Inggris untuk pemula","Uji aku matematika perkalian, satu soal dulu"]],
+    ["✨ Nama & Logo",["Buatkan 10 nama brand kopi yang keren","Buatkan ide logo teks untuk brand bernama Xen","Buatkan nama username gaming yang sangar"]],
     ["🎮 Seru-seruan",["Ayo main tebak-tebakan, kamu yang mulai","Roast aku pakai mode toxic","Ceritakan lelucon paling garing yang kamu tahu","Kalau kamu jadi manusia sehari, mau ngapain?"]]
   ];
   var promptModal=document.getElementById("promptModal");
@@ -1278,6 +1347,213 @@
       navigator.serviceWorker.register("/sw.js").catch(function(){});
     });
   }
+
+
+  /* ---------- Upgrade 100x ---------- */
+  function beep(){
+    try{ var ctx=new (window.AudioContext||window.webkitAudioContext)();
+      var o=ctx.createOscillator(), g=ctx.createGain();
+      o.frequency.value=880; g.gain.setValueAtTime(.06,ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+.35);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+.36);
+    }catch(e){}
+  }
+  function localReply(userText, replyText){
+    var c=ensureConv();
+    c.messages.push({role:"user",text:userText,ts:Date.now()});
+    c.messages.push({role:"ai",text:replyText,ts:Date.now()});
+    if(c.title==="Chat baru") c.title=userText.slice(0,42);
+    c.updated=Date.now(); saveConvs(); renderSidebar(); renderChat();
+    input.value=""; autoGrow(); updateStats();
+    if(prefs.notifySound) beep();
+  }
+  var todos=[]; try{ todos=JSON.parse(localStorage.getItem("xenai_todos_v1")||"[]"); }catch(e){}
+  function saveTodos(){ localStorage.setItem("xenai_todos_v1",JSON.stringify(todos)); }
+  function renderTodos(){
+    var wrap=document.getElementById("todoList"); wrap.innerHTML="";
+    if(!todos.length) wrap.innerHTML='<p style="color:var(--muted)">Belum ada tugas. Santai dulu ☕</p>';
+    todos.forEach(function(t,i){
+      var row=document.createElement("div"); row.className="todo-row"+(t.done?" done":"");
+      var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!t.done;
+      cb.onchange=function(){ t.done=cb.checked; saveTodos(); renderTodos(); };
+      var sp=document.createElement("span"); sp.textContent=t.text;
+      var del=document.createElement("button"); del.textContent="🗑"; del.title="Hapus tugas";
+      del.onclick=function(){ todos.splice(i,1); saveTodos(); renderTodos(); };
+      row.appendChild(cb); row.appendChild(sp); row.appendChild(del); wrap.appendChild(row);
+    });
+  }
+  function safeCalc(expr){
+    if(!/^[0-9+\-*/().,%\s^]+$/.test(expr)) return null;
+    try{
+      var js=expr.replace(/,/g,".").replace(/\^/g,"**").replace(/%/g,"/100");
+      var val=Function('"use strict";return('+js+')')();
+      return (typeof val==="number"&&isFinite(val))?val:null;
+    }catch(e){ return null; }
+  }
+  var UNITS={km:["m",1000],m:["cm",100],cm:["mm",10],kg:["g",1000],g:["mg",1000],l:["ml",1000],jam:["menit",60],menit:["detik",60],mb:["kb",1024],gb:["mb",1024]};
+  function handleLocalCommand(text){
+    var t=text.trim(), low=t.toLowerCase();
+    if(low==="/baru"){ newConv(); input.value=""; return true; }
+    if(low==="/hapus"){ document.getElementById("btnDeleteTop").click(); input.value=""; return true; }
+    if(low==="/jam"||low==="/tanggal"){
+      localReply(text,"🕐 Sekarang "+new Date().toLocaleString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"})+" (jam lokal perangkatmu)."); return true;
+    }
+    var m;
+    if(m=t.match(/^\/hitung\s+(.+)$/i)){
+      var v=safeCalc(m[1]);
+      localReply(text, v===null?"Format hitungnya belum bisa kubaca. Contoh: /hitung 12*8+5":"🧮 "+m[1]+" = **"+(Math.round(v*1e10)/1e10).toLocaleString("id-ID")+"**");
+      return true;
+    }
+    if(m=t.match(/^\/konversi\s+([\d.,]+)\s*([a-z]+)\s+(?:ke|to)\s+([a-z]+)$/i)){
+      var num=parseFloat(m[1].replace(",",".")), from=m[2].toLowerCase(), to=m[3].toLowerCase(), out=null;
+      if(UNITS[from]&&UNITS[from][0]===to) out=num*UNITS[from][1];
+      else if(UNITS[to]&&UNITS[to][0]===from) out=num/UNITS[to][1];
+      else if(from==="c"&&to==="f") out=num*9/5+32;
+      else if(from==="f"&&to==="c") out=(num-32)*5/9;
+      localReply(text, out===null?"Konversi itu belum kudukung. Coba: /konversi 5 km ke m, /konversi 100 c ke f":"🔁 "+num+" "+from+" = **"+(Math.round(out*1e6)/1e6).toLocaleString("id-ID")+" "+to+"**");
+      return true;
+    }
+    if(m=t.match(/^tambah tugas:\s*(.+)$/i)){
+      todos.push({text:m[1].trim(),done:false}); saveTodos(); renderTodos();
+      localReply(text,"✅ Tugas ditambahkan: **"+m[1].trim()+"**. Total tugas: "+todos.length+" ("+todos.filter(function(x){return !x.done;}).length+" belum selesai).");
+      return true;
+    }
+    if(low==="lihat tugas"||low==="/tugas"){
+      localReply(text, todos.length?("✅ Daftar tugasmu:\n"+todos.map(function(x,i){return (i+1)+". "+(x.done?"~~":"")+x.text+(x.done?"~~ ✓":"");}).join("\n")):"Belum ada tugas. Ketik: tambah tugas: …");
+      return true;
+    }
+    var modeCmd={"/toxic":"toxic","/ringkas":"ringkas","/terjemah":"terjemah","/gambar":"gambar","/coding":"coding","/guru":"guru"};
+    for(var cmd in modeCmd){
+      if(low===cmd||low.indexOf(cmd+" ")===0){
+        prefs.mode=modeCmd[cmd]; modeSel.value=prefs.mode; savePrefs(); modeSel.onchange();
+        var rest=t.slice(cmd.length).trim();
+        input.value="";
+        if(rest) setTimeout(function(){ sendMessage(rest,false); },50);
+        else setStatus("Mode "+cmd.slice(1)+" aktif. Ketik pesanmu…");
+        return true;
+      }
+    }
+    if(low==="/catatan"){ openModal("notesModal"); input.value=""; return true; }
+    if(low==="/prompt"){ document.getElementById("btnPrompts").click(); input.value=""; return true; }
+    return false;
+  }
+  function openModal(id){ document.getElementById(id).classList.add("open"); }
+  document.querySelectorAll("[data-close]").forEach(function(b){
+    b.onclick=function(){ document.getElementById(b.getAttribute("data-close")).classList.remove("open"); };
+  });
+  ["notesModal","todoModal","glossaryModal","aboutModal"].forEach(function(id){
+    var el=document.getElementById(id);
+    el.addEventListener("click",function(e){ if(e.target===el) el.classList.remove("open"); });
+  });
+  document.getElementById("btnNotes").onclick=function(){ openModal("notesModal"); };
+  var notesArea=document.getElementById("notesArea");
+  notesArea.value=localStorage.getItem("xenai_notes_v1")||"";
+  notesArea.addEventListener("input",function(){ localStorage.setItem("xenai_notes_v1",notesArea.value); });
+  document.getElementById("btnTodo").onclick=function(){ renderTodos(); openModal("todoModal"); };
+  document.getElementById("btnAddTodo").onclick=function(){
+    var inp=document.getElementById("todoInput");
+    if(inp.value.trim()){ todos.push({text:inp.value.trim(),done:false}); saveTodos(); renderTodos(); inp.value=""; }
+  };
+  var GLOSSARY=[["AI","Artificial Intelligence — kecerdasan buatan."],["API","Application Programming Interface — jembatan antar aplikasi."],["HTML","Bahasa markup untuk struktur halaman web."],["CSS","Bahasa untuk tampilan/gaya halaman web."],["JavaScript","Bahasa pemrograman untuk web interaktif."],["PWA","Progressive Web App — web yang bisa di-install seperti aplikasi."],["Server","Komputer yang melayani permintaan aplikasi lain."],["Database","Tempat menyimpan data secara terstruktur."],["Bug","Kesalahan pada program."],["Deploy","Menerbitkan aplikasi agar bisa diakses publik."],["GitHub","Platform menyimpan dan mengelola kode."],["Vercel","Platform hosting untuk website dan aplikasi web."],["Token","Satuan teks yang diproses model AI."],["Prompt","Instruksi/pertanyaan yang diberikan ke AI."],["Fotosintesis","Proses tumbuhan membuat makanan dari cahaya matahari."],["Gravitasi","Gaya tarik antara benda bermassa."]];
+  function renderGlossary(q){
+    var wrap=document.getElementById("glossaryList"); wrap.innerHTML="";
+    GLOSSARY.filter(function(g){ return !q||(g[0]+" "+g[1]).toLowerCase().indexOf(q)!==-1; }).forEach(function(g){
+      var d=document.createElement("div"); d.style.cssText="padding:9px 4px;border-bottom:1px solid var(--line)";
+      d.innerHTML="<b>"+escapeHtml(g[0])+"</b> — "+escapeHtml(g[1]); wrap.appendChild(d);
+    });
+    if(!wrap.children.length) wrap.innerHTML='<p style="color:var(--muted)">Tidak ketemu. Tanya Xen AI aja di chat!</p>';
+  }
+  document.getElementById("btnGlossary").onclick=function(){ renderGlossary(""); openModal("glossaryModal"); };
+  document.getElementById("glossarySearch").addEventListener("input",function(e){ renderGlossary(e.target.value.trim().toLowerCase()); });
+  document.getElementById("btnAbout").onclick=function(){ openModal("aboutModal"); };
+
+  /* aksen, wallpaper, partikel, hemat data, suara notifikasi */
+  function applyAccent(){
+    document.body.className=document.body.className.replace(/\baccent-\w+/g,"").trim();
+    if(prefs.accent) document.body.classList.add("accent-"+prefs.accent);
+    if(prefs.theme==="light") document.body.classList.add("light");
+  }
+  var accentSel=document.getElementById("accentSel"); accentSel.value=prefs.accent||"";
+  accentSel.onchange=function(){ prefs.accent=accentSel.value; savePrefs(); applyAccent(); };
+  applyAccent();
+  var wallSel=document.getElementById("wallSel"); wallSel.value=prefs.wallpaper||"";
+  function applyWall(){
+    chatScroll.classList.remove("wall-grid","wall-dots","wall-aurora");
+    if(prefs.wallpaper) chatScroll.classList.add(prefs.wallpaper);
+  }
+  wallSel.onchange=function(){ prefs.wallpaper=wallSel.value; savePrefs(); applyWall(); };
+  applyWall();
+  var soundChk=document.getElementById("soundChk"); soundChk.checked=!!prefs.notifySound;
+  soundChk.onchange=function(){ prefs.notifySound=soundChk.checked; savePrefs(); if(prefs.notifySound) beep(); };
+  var saverChk=document.getElementById("saverChk"); saverChk.checked=!!prefs.dataSaver;
+  saverChk.onchange=function(){ prefs.dataSaver=saverChk.checked; savePrefs(); applyParticles();
+    setStatus(prefs.dataSaver?"Mode hemat data menyala: efek ketik & partikel dimatikan.":"Mode hemat data mati."); };
+  var particlesChk=document.getElementById("particlesChk"); particlesChk.checked=prefs.particles!==false;
+  particlesChk.onchange=function(){ prefs.particles=particlesChk.checked; savePrefs(); applyParticles(); };
+  var particleAnim=null;
+  function applyParticles(){
+    var cv=document.getElementById("particles"), on=prefs.particles!==false&&!prefs.dataSaver;
+    cv.style.display=on?"block":"none";
+    if(particleAnim) cancelAnimationFrame(particleAnim);
+    if(!on) return;
+    var ctx=cv.getContext("2d"), pts=[];
+    function resize(){ cv.width=innerWidth; cv.height=innerHeight; }
+    resize(); addEventListener("resize",resize);
+    for(var i=0;i<42;i++) pts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2+.6,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35});
+    (function loop(){
+      ctx.clearRect(0,0,cv.width,cv.height);
+      pts.forEach(function(pt){
+        pt.x+=pt.vx; pt.y+=pt.vy;
+        if(pt.x<0||pt.x>cv.width) pt.vx*=-1;
+        if(pt.y<0||pt.y>cv.height) pt.vy*=-1;
+        ctx.beginPath(); ctx.arc(pt.x,pt.y,pt.r,0,7);
+        ctx.fillStyle="rgba(150,140,255,.7)"; ctx.fill();
+      });
+      particleAnim=requestAnimationFrame(loop);
+    })();
+  }
+  applyParticles();
+
+  /* jam lokal, mode fokus, cari dalam percakapan */
+  function tickClock(){
+    document.getElementById("clockChip").textContent="🕐 "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+  }
+  tickClock(); setInterval(tickClock,30000);
+  document.getElementById("btnReading").onclick=function(){
+    document.body.classList.toggle("reading");
+    setStatus(document.body.classList.contains("reading")?"Mode fokus membaca — tap 📖 Fokus lagi untuk keluar.":"");
+  };
+  document.getElementById("btnFind").onclick=function(){
+    var q=prompt("Cari kata di percakapan ini:");
+    if(!q) return;
+    var rows=chatInner.querySelectorAll(".row"), found=null;
+    rows.forEach(function(r){ if(!found&&r.textContent.toLowerCase().indexOf(q.toLowerCase())!==-1) found=r; });
+    if(found){ found.scrollIntoView({behavior:"smooth",block:"center"});
+      found.style.outline="2px solid var(--accent2)"; found.style.borderRadius="18px";
+      setTimeout(function(){ found.style.outline=""; },2500);
+      setStatus('Ketemu: "'+q+'" 🔍');
+    } else setStatus('Tidak ketemu: "'+q+'"');
+  };
+
+  /* ekspor HTML + bagikan */
+  document.getElementById("btnExportHtml").onclick=function(){
+    var c=ensureConv();
+    var body=c.messages.map(function(m){
+      var who=m.role==="user"?"Kamu":"Xen AI";
+      var txt=m.type==="image"?('<p>'+escapeHtml(m.text||"")+'</p><img src="'+escapeHtml(m.url||"")+'" style="max-width:100%;border-radius:14px">'):formatText(m.text||"");
+      return '<div style="margin:14px 0"><b>'+who+'</b><div style="background:#171a3a;border-radius:16px;padding:12px 16px;margin-top:5px">'+txt+'</div></div>';
+    }).join("");
+    download("xen-ai-percakapan.html",'<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>'+escapeHtml(c.title||"Xen AI")+'</title></head><body style="font-family:system-ui;background:#070812;color:#f2f3ff;max-width:760px;margin:30px auto;padding:0 18px"><h1>'+escapeHtml(c.title||"Percakapan Xen AI")+'</h1><p style="color:#a6a9cf">Diekspor dari Xen AI buatan Nelzz — '+new Date().toLocaleString("id-ID")+'</p>'+body+'</body></html>',"text/html;charset=utf-8");
+    setStatus("Percakapan diekspor sebagai HTML ⬇");
+  };
+  document.getElementById("btnShare").onclick=function(){
+    var c=ensureConv();
+    var text=(c.title||"Percakapan Xen AI")+"\n\n"+c.messages.map(function(m){
+      return (m.role==="user"?"Kamu":"Xen AI")+": "+(m.type==="image"?(m.url||""):(m.text||""));
+    }).join("\n\n")+"\n\n— dari Xen AI https://xen-ai-errtks.vercel.app/";
+    if(navigator.share){ navigator.share({title:c.title||"Xen AI",text:text}).catch(function(){}); }
+    else if(navigator.clipboard){ navigator.clipboard.writeText(text); setStatus("Teks percakapan tersalin, siap dibagikan 🔗"); }
+  };
 
   /* ---------- Init ---------- */
   renderTheme();
