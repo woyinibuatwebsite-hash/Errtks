@@ -404,3 +404,31 @@ body.light .row.user .bubble{color:#063a5e}
 .top-overflow{box-shadow:6px 6px 0 #38b6ff}
 body.accent-biru{--grad:#0057b8;--accent:#4da3ff;--accent2:#f2c94c;--user-bubble:#4da3ff}
 body.light.accent-biru{--grad:#0057b8;--accent:#0057b8;--accent2:#b8860b;--user-bubble:#cfeaff}
+
+/* ===== Bugfix 100%: partikel, mobile, print, kontras ===== */
+#particles{display:block}
+body.light{--accent2:#8a6508}
+body.light.accent-biru{--accent2:#8a6508}
+.update-banner{margin:10px 14px 0}
+@media(max-width:640px){
+#stats,#charCount{display:none}
+.composer-bar{gap:6px}
+.send-btn{padding:11px 16px}
+.stop-btn{padding:11px 12px}
+.topbar #modeSel{flex:1 1 0}
+.status-dot{padding:7px 8px}
+.modal{padding:12px}
+.modal-card{padding:16px}
+}
+@media print{
+.app{height:auto;display:block}
+.main{display:block}
+.chat-scroll{overflow:visible;padding:0}
+.chat-inner{max-width:none}
+.row{animation:none}
+.avatar,.msg-time{display:none}
+.bubble{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

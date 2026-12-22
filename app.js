@@ -29,8 +29,27 @@ var lastInputWasVoice = false;
 
 function savePrefs(){ localStorage.setItem(LS_PREFS, JSON.stringify(prefs)); }
 function saveConvs(){
-localStorage.setItem(LS_CONVS, JSON.stringify(conversations.slice(0, 50)));
+conversations = conversations.slice(0, 50);
+try {
+localStorage.setItem(LS_CONVS, JSON.stringify(conversations));
 localStorage.setItem(LS_ACTIVE, activeId || "");
+} catch(e) {
+// localStorage penuh: buang percakapan terlama yang tidak aktif, coba lagi.
+for (var i = conversations.length - 1; i >= 0; i--) {
+if (conversations[i].id !== activeId) { conversations.splice(i, 1); break; }
+}
+try { localStorage.setItem(LS_CONVS, JSON.stringify(conversations)); } catch(e2) {}
+}
+}
+function copyText(txt){
+if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(txt);
+return new Promise(function(resolve, reject){
+var ta = document.createElement("textarea");
+ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+document.body.appendChild(ta); ta.select();
+try { document.execCommand("copy"); resolve(); } catch(e){ reject(e); }
+ta.remove();
+});
 }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
 function activeConv(){
@@ -75,19 +94,34 @@ html += '<div class="code-wrap"><button class="code-copy" type="button">📋 Kod
 var t = escapeHtml(parts[i]);
 t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
 t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+t = t.replace(/~~([^~]+)~~/g, "<s>$1</s>");
+t = t.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:700">$1</a>');
 var lines = t.split("\n");
-var out = [], inList = false;
+var out = [], inList = false, inOl = false;
 for (var j = 0; j < lines.length; j++) {
 var line = lines[j];
-if (/^\s*[-•]\s+/.test(line)) {
+var hm = line.match(/^\s*(#{1,3})\s+(.*)$/);
+if (hm) {
+if (inList) { out.push("</ul>"); inList = false; }
+if (inOl) { out.push("</ol>"); inOl = false; }
+var lvl = hm[1].length + 2;
+out.push("<h" + lvl + " style='margin:10px 0 6px'>" + hm[2] + "</h" + lvl + ">");
+} else if (/^\s*[-•]\s+/.test(line)) {
+if (inOl) { out.push("</ol>"); inOl = false; }
 if (!inList) { out.push("<ul style='margin:4px 0 8px 18px'>"); inList = true; }
 out.push("<li>" + line.replace(/^\s*[-•]\s+/, "") + "</li>");
+} else if (/^\s*\d+[.)]\s+/.test(line)) {
+if (inList) { out.push("</ul>"); inList = false; }
+if (!inOl) { out.push("<ol style='margin:4px 0 8px 20px'>"); inOl = true; }
+out.push("<li>" + line.replace(/^\s*\d+[.)]\s+/, "") + "</li>");
 } else {
 if (inList) { out.push("</ul>"); inList = false; }
+if (inOl) { out.push("</ol>"); inOl = false; }
 if (line.trim()) out.push("<p>" + line + "</p>");
 }
 }
 if (inList) out.push("</ul>");
+if (inOl) out.push("</ol>");
 html += out.join("");
 }
 }
@@ -187,7 +221,7 @@ var copyBtn = document.createElement("button");
 copyBtn.textContent = "📋 Salin";
 copyBtn.onclick = function(){
 var txt = m.type === "image" ? (m.url || "") : (m.text || "");
-if (navigator.clipboard) navigator.clipboard.writeText(txt);
+copyText(txt).catch(function(){});
 copyBtn.textContent = "✓ Tersalin";
 setTimeout(function(){ copyBtn.textContent = "📋 Salin"; }, 1500);
 };
@@ -206,7 +240,7 @@ shareBtn.textContent = "🔗 Bagikan";
 shareBtn.onclick = function(){
 var txt = (m.text || m.url || "") + "\n\n— dari Xen AI https://xen-ai-errtks.vercel.app/";
 if (navigator.share) navigator.share({ title: "Xen AI", text: txt }).catch(function(){});
-else if (navigator.clipboard) { navigator.clipboard.writeText(txt); shareBtn.textContent = "✓ Tersalin"; setTimeout(function(){ shareBtn.textContent = "🔗 Bagikan"; }, 1500); }
+else { copyText(txt).catch(function(){}); shareBtn.textContent = "✓ Tersalin"; setTimeout(function(){ shareBtn.textContent = "🔗 Bagikan"; }, 1500); }
 };
 actions.appendChild(shareBtn);
 if (m.type === "image" && m.prompt) {
@@ -276,7 +310,10 @@ var hay = (c.title + " " + c.messages.map(function(m){ return m.text || ""; }).j
 return hay.indexOf(searchQuery) !== -1;
 });
 if (!list.length) {
-convList.innerHTML = '<p style="color:var(--muted);font-size:.88rem;padding:8px">Tidak ada percakapan yang cocok.</p>';
+var emptyP = document.createElement("p");
+emptyP.style.cssText = "color:var(--muted);font-size:.88rem;padding:8px";
+emptyP.textContent = "Tidak ada percakapan yang cocok.";
+convList.appendChild(emptyP);
 }
 list.sort(function(a,b){ return ((b.pinned?1:0)-(a.pinned?1:0)) || (b.updated-a.updated); });
 list.forEach(function(c){
@@ -314,7 +351,7 @@ var tag = prompt("Tag/folder percakapan ini (kosongkan untuk menghapus):", c.tag
 if (tag !== null) c.tag = tag.trim().slice(0, 24);
 }],
 ["⧉","Duplikat percakapan",function(){
-var copy=JSON.parse(JSON.stringify(c)); copy.id=uid(); copy.title=(c.title||"Chat")+" (salinan)"; copy.updated=Date.now();
+var copy=JSON.parse(JSON.stringify(c)); copy.id=uid(); copy.title=(c.title||"Chat")+" (salinan)"; copy.updated=Date.now(); copy.archived=false; showArchived=false;
 conversations.unshift(copy); activeId=copy.id;
 }]].forEach(function(cfg){
 var mb=document.createElement("button"); mb.className="mini"; mb.textContent=cfg[0]; mb.title=cfg[1];
@@ -368,12 +405,16 @@ return base;
 }
 
 function historyForApi(c){
-return c.messages.slice(-16).map(function(m){
+var mapped = c.messages.slice(-16).map(function(m){
 return {
 role: m.role === "user" ? "user" : "assistant",
-content: m.type === "image" ? ("[Xen AI membuat gambar: " + (m.prompt || "") + "]") : (m.text || "")
+content: (m.type === "image" ? ("[Xen AI membuat gambar: " + (m.prompt || "") + "]") : (m.text || "")).slice(0, 4000)
 };
 });
+// Jaga total riwayat agar tidak ditolak backend saat percakapan panjang.
+var total = mapped.reduce(function(n, m){ return n + m.content.length; }, 0);
+while (mapped.length > 1 && total > 10000) { total -= mapped[0].content.length; mapped.shift(); }
+return mapped;
 }
 
 function localFallback(text){
@@ -452,6 +493,7 @@ lines.forEach(function(line){
 line = line.trim();
 if (line.indexOf("data:") !== 0) return;
 try { var j = JSON.parse(line.slice(5).trim());
+if (j.reset) full = "";
 if (j.delta) { full += j.delta; if (onDelta) onDelta(full); }
 if (j.done && j.reply) full = j.reply;
 } catch(e){}
@@ -489,8 +531,11 @@ return err.fallback || localFallback(c.messages[c.messages.length - 1].text);
 
 function isImageRequest(text){
 if (prefs.mode === "gambar") return true;
-return /(buatkan|buat|gambar|lukis|ilustrasi|poster|foto|wallpaper).{0,40}(gambar|ilustrasi|poster|foto|wallpaper|kucing|anjing|kota|pemandangan|karakter|logo)/i.test(text)
-|| /^(gambar|lukis|ilustrasi)\b/i.test(text.trim());
+var t = text.trim();
+if (/^(apa|kenapa|bagaimana|jelaskan|ceritakan|tulis|buatkan caption|buat caption|buatkan puisi|buatkan cerita|buatkan lirik)/i.test(t)) return false;
+return /^(tolong\s+)?(buatkan|buat|gambar|lukiskan|lukis|ilustrasikan)\s+(gambar|ilustrasi|poster|foto|wallpaper|logo|stiker)\b/i.test(t)
+|| /^(gambar|lukis|ilustrasi)\s+\S/i.test(t)
+|| /(buatkan|buat)\s+(gambar|ilustrasi|poster|foto|wallpaper)\b/i.test(t);
 }
 function imagePromptOf(text){
 return text.replace(/^(tolong\s+)?(buatkan|buat|gambar|lukiskan|lukis|ilustrasikan)\s+(gambar|ilustrasi|poster|foto|wallpaper)?\s*/i, "").trim() || text;
@@ -507,7 +552,9 @@ if (c.messages.length === 1 || c.title === "Chat baru") c.title = text.slice(0, 
 c.updated = Date.now();
 conversations.sort(function(a, b){ return b.updated - a.updated; });
 saveConvs(); renderSidebar(); renderChat();
-input.value = ""; autoGrow(); if (typeof updateStats === "function") updateStats();
+input.value = ""; try { localStorage.removeItem("xenai_draft_v1"); } catch(e){}
+input.dispatchEvent(new Event("input", { bubbles: true }));
+autoGrow(); if (typeof updateStats === "function") updateStats();
 
 busy = true; btnSend.disabled = true; stopRequested = false;
 document.getElementById("btnStopGen").classList.add("show");
@@ -597,6 +644,7 @@ finish({ role: "ai", text: localFallback(text), ts: Date.now() });
 
 /* ---------- Suara keluar (TTS) ---------- */
 var synth = window.speechSynthesis || null;
+var speakStoppedByUser = false;
 function pickVoice(){
 if (!synth) return null;
 var vs = synth.getVoices() || [];
@@ -618,6 +666,7 @@ var clean = String(text || "")
 .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
 .replace(/\s+/g, " ").trim().slice(0, 1200);
 if (!clean) return;
+speakStoppedByUser = false;
 synth.cancel();
 var chunks = clean.match(/[^.!?…]+[.!?…]*/g) || [clean];
 chunks.forEach(function(chunk, ci){
@@ -631,7 +680,7 @@ u.onstart=function(){ document.getElementById("voiceBars").classList.add("show")
 if (ci === chunks.length - 1) {
 u.onend = function(){
 document.getElementById("voiceBars").classList.remove("show");
-if (prefs.continuous && !busy && !listening) {
+if (prefs.continuous && !busy && !listening && !speakStoppedByUser) {
 setTimeout(function(){ if (prefs.continuous) btnMic.click(); }, 450);
 }
 };
@@ -639,7 +688,7 @@ setTimeout(function(){ if (prefs.continuous) btnMic.click(); }, 450);
 synth.speak(u);
 });
 }
-document.getElementById("btnStopSpeak").onclick = function(){ if (synth) synth.cancel(); };
+document.getElementById("btnStopSpeak").onclick = function(){ speakStoppedByUser = true; if (synth) synth.cancel(); document.getElementById("voiceBars").classList.remove("show"); };
 
 function renderVoiceBtn(){
 btnVoice.textContent = prefs.voice ? "🔊 Suara: On" : "🔇 Suara: Off";
@@ -663,6 +712,7 @@ setStatus("🎤 Browser ini belum mendukung input suara (SpeechRecognition). Cob
 return;
 }
 if (listening && recognition) { recognition.stop(); return; }
+if (typeof stopWake === "function") stopWake();
 if (synth) synth.cancel();
 recognition = new Recognition();
 recognition.lang = "id-ID";
@@ -699,6 +749,7 @@ else {
 if (prefs.continuous) { prefs.continuous = false; savePrefs(); renderContBtn(); }
 setStatus("Tidak terdengar suara. Tap 🎤 dan coba lagi ya.");
 }
+if (prefs.wakePhrase && !prefs.continuous && typeof startWake === "function") setTimeout(startWake, 800);
 };
 try { recognition.start(); }
 catch(e){ setStatus("🎤 Mikrofon tidak bisa dimulai: " + e.message); }
@@ -727,6 +778,7 @@ newConv(); closeSidebarMobile();
 setStatus("Percakapan baru dibuat ✨");
 };
 document.getElementById("btnDeleteTop").onclick = function(){
+if (busy) { setStatus("Tunggu jawaban selesai atau tap Stop dulu sebelum menghapus."); return; }
 var c = activeConv();
 if (!c) { newConv(); return; }
 if (!confirm('Hapus percakapan "' + (c.title || "Chat baru") + '"? Riwayatnya hilang permanen dari browser ini.')) return;
@@ -817,11 +869,18 @@ var typing = typingEl(); chatInner.appendChild(typing); scrollBottom();
 setStatus("Xen AI membuat ulang jawaban…");
 askApi(c).then(function(reply){
 typing.remove();
+busy = false; btnSend.disabled = false;
+document.getElementById("btnStopGen").classList.remove("show");
+if (stopRequested) { setStatus("Dihentikan ⏹"); renderChat(); return; }
 c.messages.push({ role: "ai", text: reply, ts: Date.now() });
 c.updated = Date.now(); saveConvs(); renderSidebar(); renderChat();
-busy = false; btnSend.disabled = false; setStatus("");
+setStatus("");
+if (prefs.voice) speak(reply);
+}).catch(function(){
+typing.remove();
+busy = false; btnSend.disabled = false;
 document.getElementById("btnStopGen").classList.remove("show");
-if (prefs.voice && !stopRequested) speak(reply);
+setStatus("Gagal membuat ulang jawaban. Coba lagi ya.");
 });
 }
 function editLastUser(){
@@ -856,13 +915,17 @@ else if ((e.ctrlKey || e.metaKey) && e.key === ".") { e.preventDefault(); docume
 else if (e.key === "Escape") {
 if (synth) synth.cancel();
 closeSidebarMobile();
-document.getElementById("galleryModal").classList.remove("open");
+document.querySelectorAll(".modal.open").forEach(function(m){ m.classList.remove("open"); });
+document.getElementById("settingsPanel").classList.remove("open");
 }
 });
 
 document.getElementById("btnFullscreen").onclick = function(){
-if (document.fullscreenElement) document.exitFullscreen();
-else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+if (document.fullscreenElement) { var p1 = document.exitFullscreen(); if (p1 && p1.catch) p1.catch(function(){}); }
+else if (document.documentElement.requestFullscreen) {
+var p2 = document.documentElement.requestFullscreen();
+if (p2 && p2.catch) p2.catch(function(){ setStatus("Layar penuh tidak diizinkan browser ini."); });
+} else setStatus("Browser ini tidak mendukung layar penuh.");
 };
 
 /* Pengaturan suara */
@@ -931,8 +994,9 @@ if (!f) return;
 if (f.size > 512 * 1024) { setStatus("File terlalu besar (maks. 512 KB untuk file teks)."); return; }
 var reader = new FileReader();
 reader.onload = function(){
-var content = String(reader.result || "").slice(0, 8000);
-sendMessage("Tolong baca file \"" + f.name + "\" ini dan bantu aku memahaminya:\n\n" + content, false);
+var raw = String(reader.result || "");
+var content = raw.slice(0, 3500);
+sendMessage("Tolong baca file \"" + f.name + "\" ini dan bantu aku memahaminya:" + (raw.length > 3500 ? " (file dipotong 3500 karakter pertama)" : "") + "\n\n" + content, false);
 };
 reader.onerror = function(){ setStatus("File gagal dibaca."); };
 reader.readAsText(f);
@@ -976,7 +1040,7 @@ galleryModal.addEventListener("click", function(e){ if (e.target === galleryModa
 chatInner.addEventListener("click", function(e){
 if (!e.target.classList || !e.target.classList.contains("code-copy")) return;
 var pre = e.target.parentElement.querySelector("pre");
-if (pre && navigator.clipboard) navigator.clipboard.writeText(pre.innerText);
+if (pre) copyText(pre.innerText).catch(function(){});
 e.target.textContent = "✓ Tersalin";
 setTimeout(function(){ e.target.textContent = "📋 Kode"; }, 1500);
 });
@@ -1017,7 +1081,21 @@ try{
 var data=JSON.parse(String(r.result||"{}"));
 var list=Array.isArray(data)?data:data.conversations;
 if(!Array.isArray(list)||!list.length) throw new Error("format");
-list.forEach(function(c){ if(c&&Array.isArray(c.messages)){ c.id=uid(); conversations.unshift(c);} });
+var clean = [];
+list.forEach(function(c){
+if (!c || !Array.isArray(c.messages)) return;
+var msgs = c.messages.filter(function(m){ return m && (m.role === "user" || m.role === "ai" || m.role === "assistant"); }).map(function(m){
+var out = { role: m.role === "user" ? "user" : "ai", text: String(m.text || "").slice(0, 8000), ts: Number(m.ts) || Date.now() };
+if (m.type === "image" && typeof m.url === "string" && /^https:\/\//i.test(m.url)) { out.type = "image"; out.url = m.url; out.prompt = String(m.prompt || "").slice(0, 500); }
+if (m.bookmarked) out.bookmarked = true;
+return out;
+});
+clean.push({ id: uid(), title: String(c.title || "Chat impor").slice(0, 60), messages: msgs,
+updated: Number(c.updated) || Date.now(), pinned: !!c.pinned, archived: !!c.archived,
+tag: String(c.tag || "").slice(0, 24) });
+});
+if (!clean.length) throw new Error("format");
+clean.reverse().forEach(function(c){ conversations.unshift(c); });
 activeId=conversations[0].id; saveConvs(); renderSidebar(); renderChat();
 setStatus("Riwayat berhasil diimpor ⬆");
 }catch(e){ setStatus("File JSON tidak valid."); }
@@ -1105,7 +1183,9 @@ c.messages.push({role:"user",text:userText,ts:Date.now()});
 c.messages.push({role:"ai",text:replyText,ts:Date.now()});
 if(c.title==="Chat baru") c.title=userText.slice(0,42);
 c.updated=Date.now(); saveConvs(); renderSidebar(); renderChat();
-input.value=""; autoGrow(); updateStats();
+input.value=""; try { localStorage.removeItem("xenai_draft_v1"); } catch(e){}
+input.dispatchEvent(new Event("input", { bubbles: true }));
+autoGrow(); updateStats();
 if(prefs.notifySound) beep();
 }
 var todos=[]; try{ todos=JSON.parse(localStorage.getItem("xenai_todos_v1")||"[]"); }catch(e){}
@@ -1127,6 +1207,8 @@ function safeCalc(expr){
 if(!/^[0-9+\-*/().,%\s^]+$/.test(expr)) return null;
 try{
 var js=expr.replace(/,/g,".").replace(/\^/g,"**").replace(/%/g,"/100");
+js = js.replace(/\*\*(-?\d+(\.\d+)?)/g, "**($1)");
+js = js.replace(/(^|[(+\-*/])\s*-(\d+(\.\d+)?)\*\*\(([^)]+)\)/g, "$1-($2**($4))");
 var val=Function('"use strict";return('+js+')')();
 return (typeof val==="number"&&isFinite(val))?val:null;
 }catch(e){ return null; }
@@ -1147,8 +1229,9 @@ return true;
 }
 if(m=t.match(/^\/konversi\s+([\d.,]+)\s*([a-z]+)\s+(?:ke|to)\s+([a-z]+)$/i)){
 var num=parseFloat(m[1].replace(",",".")), from=m[2].toLowerCase(), to=m[3].toLowerCase(), out=null;
-if(UNITS[from]&&UNITS[from][0]===to) out=num*UNITS[from][1];
-else if(UNITS[to]&&UNITS[to][0]===from) out=num/UNITS[to][1];
+var BASE={km:1000,m:1,cm:0.01,mm:0.001,kg:1000,g:1,mg:0.001,l:1000,ml:1,jam:3600,menit:60,detik:1,gb:1048576,mb:1024,kb:1};
+var GROUP={km:"len",m:"len",cm:"len",mm:"len",kg:"mass",g:"mass",mg:"mass",l:"vol",ml:"vol",jam:"time",menit:"time",detik:"time",gb:"data",mb:"data",kb:"data"};
+if(BASE[from]&&BASE[to]&&GROUP[from]===GROUP[to]) out=num*BASE[from]/BASE[to];
 else if(from==="c"&&to==="f") out=num*9/5+32;
 else if(from==="f"&&to==="c") out=(num-32)*5/9;
 localReply(text, out===null?"Konversi itu belum kudukung. Coba: /konversi 5 km ke m, /konversi 100 c ke f":"🔁 "+num+" "+from+" = **"+(Math.round(out*1e6)/1e6).toLocaleString("id-ID")+" "+to+"**");
@@ -1163,7 +1246,7 @@ if(low==="lihat tugas"||low==="/tugas"){
 localReply(text, todos.length?("✅ Daftar tugasmu:\n"+todos.map(function(x,i){return (i+1)+". "+(x.done?"~~":"")+x.text+(x.done?"~~ ✓":"");}).join("\n")):"Belum ada tugas. Ketik: tambah tugas: …");
 return true;
 }
-var modeCmd={"/toxic":"toxic","/ringkas":"ringkas","/terjemah":"terjemah","/gambar":"gambar","/coding":"coding","/guru":"guru","/sehat":"sehat","/bisnis":"bisnis","/musik":"musik","/cerita":"cerita"};
+var modeCmd={"/umum":"umum","/toxic":"toxic","/ringkas":"ringkas","/terjemah":"terjemah","/gambar":"gambar","/coding":"coding","/penulis":"penulis","/guru":"guru","/mikir":"mikir","/roleplay":"roleplay","/ide":"ide","/game":"game","/sehat":"sehat","/bisnis":"bisnis","/musik":"musik","/cerita":"cerita"};
 for(var cmd in modeCmd){
 if(low===cmd||low.indexOf(cmd+" ")===0){
 prefs.mode=modeCmd[cmd]; modeSel.value=prefs.mode; savePrefs(); modeSel.onchange();
@@ -1242,7 +1325,7 @@ saverChk.onchange=function(){ prefs.dataSaver=saverChk.checked; savePrefs(); app
 setStatus(prefs.dataSaver?"Mode hemat data menyala: efek ketik & partikel dimatikan.":"Mode hemat data mati."); };
 var particlesChk=document.getElementById("particlesChk"); particlesChk.checked=prefs.particles!==false;
 particlesChk.onchange=function(){ prefs.particles=particlesChk.checked; savePrefs(); applyParticles(); };
-var particleAnim=null;
+var particleAnim=null, particleResizeBound=false;
 function applyParticles(){
 var cv=document.getElementById("particles"), on=prefs.particles!==false&&!prefs.dataSaver;
 cv.style.display=on?"block":"none";
@@ -1250,7 +1333,8 @@ if(particleAnim) cancelAnimationFrame(particleAnim);
 if(!on) return;
 var ctx=cv.getContext("2d"), pts=[];
 function resize(){ cv.width=innerWidth; cv.height=innerHeight; }
-resize(); addEventListener("resize",resize);
+resize();
+if (!particleResizeBound) { particleResizeBound = true; addEventListener("resize", function(){ var c2=document.getElementById("particles"); if (c2) { c2.width=innerWidth; c2.height=innerHeight; } }); }
 for(var i=0;i<42;i++) pts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2+.6,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35});
 (function loop(){
 ctx.clearRect(0,0,cv.width,cv.height);
@@ -1259,7 +1343,7 @@ pt.x+=pt.vx; pt.y+=pt.vy;
 if(pt.x<0||pt.x>cv.width) pt.vx*=-1;
 if(pt.y<0||pt.y>cv.height) pt.vy*=-1;
 ctx.beginPath(); ctx.arc(pt.x,pt.y,pt.r,0,7);
-ctx.fillStyle="rgba(150,140,255,.7)"; ctx.fill();
+ctx.fillStyle="rgba(56,182,255,.75)"; ctx.fill();
 });
 particleAnim=requestAnimationFrame(loop);
 })();
@@ -1304,7 +1388,7 @@ var text=(c.title||"Percakapan Xen AI")+"\n\n"+c.messages.map(function(m){
 return (m.role==="user"?"Kamu":"Xen AI")+": "+(m.type==="image"?(m.url||""):(m.text||""));
 }).join("\n\n")+"\n\n— dari Xen AI https://xen-ai-errtks.vercel.app/";
 if(navigator.share){ navigator.share({title:c.title||"Xen AI",text:text}).catch(function(){}); }
-else if(navigator.clipboard){ navigator.clipboard.writeText(text); setStatus("Teks percakapan tersalin, siap dibagikan 🔗"); }
+else { copyText(text).catch(function(){}); setStatus("Teks percakapan tersalin, siap dibagikan 🔗"); }
 };
 
 /* ---------- Upgrade FULL 100%: personalisasi, statistik, tur, dll ---------- */
@@ -1319,8 +1403,8 @@ var en=prefs.uiLang==="en";
 document.documentElement.lang=en?"en":"id";
 input.placeholder=en?"Type a message… /hitung 12*8 • /gambar cat • or tap 🎤":"Ketik pesan… /hitung 12*8 • /gambar kucing • /baru • atau tap 🎤";
 btnSend.textContent=en?"Send ➤":"Kirim ➤";
-document.getElementById("btnNewTop").textContent=en?"＋ New Chat":"＋ Bikin Percakapan";
-document.getElementById("btnDeleteTop").textContent=en?"🗑 Delete Chat":"🗑 Hapus Percakapan";
+document.getElementById("btnNewTop").innerHTML=en?'＋ New<span class="btn-label-full"> Chat</span>':'＋ Bikin<span class="btn-label-full"> Percakapan</span>';
+document.getElementById("btnDeleteTop").innerHTML=en?'🗑<span class="btn-label-full"> Delete Chat</span>':'🗑<span class="btn-label-full"> Hapus Percakapan</span>';
 document.getElementById("btnNew").textContent=en?"＋ New Chat":"＋ Bikin Percakapan";
 }
 langSel.onchange=function(){ prefs.uiLang=langSel.value; savePrefs(); applyLang(); };
@@ -1513,9 +1597,10 @@ if(scroll){
 scroll.addEventListener("scroll",function(){btn.classList.toggle("show",scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight>420);},{passive:true});
 btn.addEventListener("click",function(){scroll.scrollTo({top:scroll.scrollHeight,behavior:"smooth"});});
 }
+function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);return new Promise(function(res,rej){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");res();}catch(err){rej(err);}ta.remove();});}
 document.addEventListener("dblclick",function(e){
 var b=e.target.closest?e.target.closest(".bubble"):null;if(!b)return;
-var t=b.innerText.trim();if(t&&navigator.clipboard)navigator.clipboard.writeText(t).then(function(){
+var t=b.innerText.trim();if(t)copyText(t).then(function(){
 var st=document.getElementById("statusLine");if(st){var old=st.textContent;st.textContent="Pesan disalin.";setTimeout(function(){st.textContent=old;},1600);}
 }).catch(function(){});
 });
@@ -1547,8 +1632,7 @@ if(el)el.addEventListener("click",function(){setOpen(false);});
 /* UI bersih: buang emoji dari tombol & pilihan utama */
 (function(){
 function clean(t){return t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B50}\u{203C}\u{2049}]/gu,"").replace(/\s{2,}/g," ").trim();}
-document.querySelectorAll(".topbar button,.sidebar button,.composer-bar button,.update-banner button").forEach(function(b){
+document.querySelectorAll(".topbar button,.side-actions button,.btn-new,.composer-bar button,.update-banner button").forEach(function(b){
 var t=clean(b.textContent);if(t)b.textContent=t;});
 document.querySelectorAll("select option").forEach(function(o){o.textContent=clean(o.textContent);});
-var logo=document.querySelector(".logo");if(logo)logo.firstChild.textContent="XEN";
 })();

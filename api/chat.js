@@ -252,7 +252,7 @@ function looksLikeError(text) {
 }
 
 
-async function streamKilo(messages, mode, opts, res) {
+async function streamKilo(messages, mode, opts, res, state) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 45000);
   try {
@@ -286,7 +286,7 @@ async function streamKilo(messages, mode, opts, res) {
           const delta = j.choices && j.choices[0] && j.choices[0].delta
             ? String(j.choices[0].delta.content || "") : "";
           if (delta) {
-            full += delta; sent++;
+            full += delta; sent++; if (state) state.sent = sent;
             res.write("data: " + JSON.stringify({ delta }) + "\n\n");
           }
         } catch (_) { /* abaikan potongan rusak */ }
@@ -319,10 +319,15 @@ export default async function handler(req, res) {
     .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
     .slice(-20)
     .map((m) => ({ role: m.role, content: m.content.slice(0, 4000) }));
-  const totalChars = messages.reduce((n, m) => n + m.content.length, 0);
-  if (!messages.length || totalChars > 12000) {
-    res.status(400).json({ error: "Pesan kosong atau terlalu panjang." });
+  if (!messages.length) {
+    res.status(400).json({ error: "Pesan kosong." });
     return;
+  }
+  // Percakapan panjang: buang riwayat terlama, jangan tolak permintaan.
+  let totalChars = messages.reduce((n, m) => n + m.content.length, 0);
+  while (messages.length > 1 && totalChars > 12000) {
+    totalChars -= messages[0].content.length;
+    messages.shift();
   }
   const mode = MODES[body.mode] ? body.mode : "umum";
   const opts = {
@@ -341,8 +346,9 @@ export default async function handler(req, res) {
       "Cache-Control": "no-cache, no-transform",
       Connection: "keep-alive",
     });
+    const streamState = { sent: 0 };
     try {
-      const full = await streamKilo(messages, mode, opts, res);
+      const full = await streamKilo(messages, mode, opts, res, streamState);
       res.write("data: " + JSON.stringify({ done: true, model: "kilo", mode, reply: full.replace(/^Xen AI:\s*/i, "").trim() }) + "\n\n");
       res.end();
       return;
@@ -351,10 +357,10 @@ export default async function handler(req, res) {
       console.error("kilo stream gagal, fallback:", err && err.message);
       try {
         const fb = await callOVH(messages, mode, opts).catch(() => callHorde(messages, mode, opts));
-        res.write("data: " + JSON.stringify({ delta: fb.text, done: true, model: "fallback", mode, reply: fb.text }) + "\n\n");
+        res.write("data: " + JSON.stringify({ reset: streamState.sent > 0, delta: fb.text, done: true, model: "fallback", mode, reply: fb.text }) + "\n\n");
       } catch (_) {
         const fbText = fallbackReply(lastUser && lastUser.content);
-        res.write("data: " + JSON.stringify({ delta: fbText, done: true, model: "fallback", mode, reply: fbText }) + "\n\n");
+        res.write("data: " + JSON.stringify({ reset: streamState.sent > 0, delta: fbText, done: true, model: "fallback", mode, reply: fbText }) + "\n\n");
       }
       res.end();
       return;
@@ -376,9 +382,9 @@ export default async function handler(req, res) {
         provider === "kilo"
           ? await callKilo(messages, mode, opts)
           : provider === "ovh"
-            ? await callOVH(messages, mode)
+            ? await callOVH(messages, mode, opts)
             : provider === "horde"
-              ? await callHorde(messages, mode)
+              ? await callHorde(messages, mode, opts)
               : await callPollinations(prompt, "openai-fast");
       if (status === 200 && text && !looksLikeError(text)) {
         const reply = text.replace(/^Xen AI:\s*/i, "").trim();

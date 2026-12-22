@@ -157,7 +157,7 @@
 </div>
 </main>
 </div>
-<div class="modal" id="galleryModal">
+<div class="modal" id="galleryModal" role="dialog" aria-modal="true" aria-label="Galeri gambar">
 <div class="modal-card">
 <div style="display:flex;align-items:center;gap:10px">
 <h2 style="font-size:1.3rem">🖼 Galeri Gambar Xen AI</h2>
@@ -168,42 +168,42 @@
 <div class="gallery-grid" id="galleryGrid"></div>
 </div>
 </div>
-<div class="modal" id="notesModal" role="dialog" aria-label="Catatan"><div class="modal-card">
+<div class="modal" id="notesModal" role="dialog" aria-modal="true" aria-label="Catatan"><div class="modal-card">
 <div style="display:flex;align-items:center;gap:10px"><h2>📝 Catatan Tempel</h2><div style="flex:1"></div><button class="icon-btn" data-close="notesModal">✕ Tutup</button></div>
 <p style="color:var(--muted);font-size:.9rem;margin:8px 0">Tersimpan otomatis di browser ini.</p>
 <textarea class="note-area" id="notesArea" placeholder="Tulis catatanmu di sini…"></textarea></div></div>
-<div class="modal" id="todoModal" role="dialog" aria-label="Daftar tugas"><div class="modal-card">
+<div class="modal" id="todoModal" role="dialog" aria-modal="true" aria-label="Daftar tugas"><div class="modal-card">
 <div style="display:flex;align-items:center;gap:10px"><h2>✅ Daftar Tugas</h2><div style="flex:1"></div><button class="icon-btn" data-close="todoModal">✕ Tutup</button></div>
 <p style="color:var(--muted);font-size:.9rem;margin:8px 0">Atau lewat chat: ketik <b>tambah tugas: beli kopi</b> / <b>lihat tugas</b>.</p>
 <div style="display:flex;gap:8px"><input class="search-box" id="todoInput" placeholder="Tugas baru…"><button class="btn-new" id="btnAddTodo" style="padding:10px 18px">Tambah</button></div>
 <div id="todoList" style="margin-top:10px"></div></div></div>
-<div class="modal" id="glossaryModal" role="dialog" aria-label="Kamus mini"><div class="modal-card">
+<div class="modal" id="glossaryModal" role="dialog" aria-modal="true" aria-label="Kamus mini"><div class="modal-card">
 <div style="display:flex;align-items:center;gap:10px"><h2>📖 Kamus Mini</h2><div style="flex:1"></div><button class="icon-btn" data-close="glossaryModal">✕ Tutup</button></div>
 <input class="search-box" id="glossarySearch" placeholder="Cari istilah… (API, AI, HTML, dll)" style="margin:12px 0">
 <div id="glossaryList"></div></div></div>
-<div class="modal" id="aboutModal" role="dialog" aria-label="Tentang Xen AI"><div class="modal-card" style="text-align:center">
+<div class="modal" id="aboutModal" role="dialog" aria-modal="true" aria-label="Tentang Xen AI"><div class="modal-card" style="text-align:center">
 <img src="/avatar.svg" alt="Logo Xen AI biru cerah" style="width:120px;height:120px;margin:0 auto 10px;border-radius:24px;display:block;border:3px solid var(--accent)">
 <h2>Xen AI</h2>
 <p style="color:var(--muted);margin:10px 0">Asisten AI berbahasa Indonesia versi anime biru cerah. 16 mode, streaming, suara, gambar, prompt library, catatan, tugas, statistik, dan PWA.</p>
 <p>👑 Dibuat oleh <b>Nelzz</b> — Pembuat/Creator Xen AI (role tertinggi).</p>
 <p style="color:var(--muted);font-size:.88rem;margin:10px 0">Chat memakai API AI gratis (Kilo, cadangan darurat OVHcloud/AI Horde, lalu Pollinations). Data percakapan tersimpan lokal di browser kamu.</p>
 <button class="icon-btn" data-close="aboutModal">✕ Tutup</button></div></div>
-<div class="modal" id="statsModal" role="dialog" aria-label="Statistik"><div class="modal-card">
+<div class="modal" id="statsModal" role="dialog" aria-modal="true" aria-label="Statistik"><div class="modal-card">
 <div style="display:flex;align-items:center;gap:10px"><h2>🏆 Statistik &amp; Pencapaian</h2><div style="flex:1"></div><button class="icon-btn" data-close="statsModal">✕ Tutup</button></div>
 <div id="statsBody"></div></div></div>
-<div class="modal" id="bookmarksModal" role="dialog" aria-label="Pesan berbintang"><div class="modal-card">
+<div class="modal" id="bookmarksModal" role="dialog" aria-modal="true" aria-label="Pesan berbintang"><div class="modal-card">
 <div style="display:flex;align-items:center;gap:10px"><h2>⭐ Pesan Berbintang</h2><div style="flex:1"></div><button class="icon-btn" data-close="bookmarksModal">✕ Tutup</button></div>
 <div id="bookmarksBody"></div></div></div>
-<div class="modal" id="globalSearchModal" role="dialog" aria-label="Cari semua percakapan"><div class="modal-card">
+<div class="modal" id="globalSearchModal" role="dialog" aria-modal="true" aria-label="Cari semua percakapan"><div class="modal-card">
 <div style="display:flex;align-items:center;gap:10px"><h2>🌐 Cari Semua Percakapan</h2><div style="flex:1"></div><button class="icon-btn" data-close="globalSearchModal">✕ Tutup</button></div>
 <input class="search-box" id="globalSearchInput" placeholder="Ketik kata kunci…" style="margin:12px 0">
 <div id="globalSearchBody"></div></div></div>
-<div class="modal" id="tourModal" role="dialog" aria-label="Tur singkat"><div class="modal-card" style="text-align:center">
+<div class="modal" id="tourModal" role="dialog" aria-modal="true" aria-label="Tur singkat"><div class="modal-card" style="text-align:center">
 <div style="font-size:3rem">👋</div><h2>Selamat datang di Xen AI!</h2>
 <div id="tourBody" style="color:var(--muted);margin:14px 0;line-height:1.7"></div>
 <button class="btn-new" id="btnTourNext" style="padding:11px 26px">Lanjut ➤</button>
 <button class="icon-btn" data-close="tourModal">Lewati</button></div></div>
-<div class="modal" id="promptModal" role="dialog" aria-label="Perpustakaan prompt">
+<div class="modal" id="promptModal" role="dialog" aria-modal="true" aria-label="Perpustakaan prompt">
 <div class="modal-card">
 <div style="display:flex;align-items:center;gap:10px"><h2 style="font-size:1.3rem">📚 Perpustakaan Prompt</h2><div style="flex:1"></div>
 <button class="icon-btn" id="btnClosePrompts">✕ Tutup</button></div>
