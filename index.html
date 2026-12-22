@@ -219,6 +219,22 @@ body.reading .chat-inner,body.reading .composer{max-width:680px}
 .todo-row button{margin-left:auto;border:none;background:transparent;color:var(--danger);font-size:1rem}
 .clock-chip{font-size:.82rem;font-weight:800;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:7px 11px;background:var(--card);white-space:nowrap}
 mark{background:#f5b301;color:#111;border-radius:3px}
+/* ===== Upgrade FULL 100% ===== */
+.update-banner{display:none;align-items:center;gap:10px;padding:10px 16px;background:var(--grad);color:#fff;font-weight:700;font-size:.9rem}
+.update-banner.show{display:flex}.update-banner button{margin-left:auto;border:none;background:rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:4px 12px;font-weight:800}
+body.reading-full .sidebar,body.reading-full .topbar,body.reading-full .composer-wrap{display:none}
+body.reading-full .chat-inner{max-width:760px;font-size:1.08em}
+.tag-chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-size:.72rem;color:var(--muted);margin-left:6px}
+.bookmarked{outline:2px solid #f5b301;border-radius:18px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.stat-card{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:16px;text-align:center}
+.stat-card b{display:block;font-size:1.6rem}
+.achieve{display:flex;gap:10px;flex-wrap:wrap}.achieve span{border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:.88rem}
+.achieve span.locked{opacity:.4}
+.global-hit{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:14px;padding:12px;margin:8px 0}
+.global-hit small{color:var(--muted);display:block;margin-top:3px}
+@media print{.sidebar,.topbar,.composer-wrap,.msg-actions,.reactions,.followups,.update-banner{display:none!important}body{overflow:visible;background:#fff;color:#111}.chat-scroll{overflow:visible}.bubble{box-shadow:none;border:1px solid #ccc;background:#fff!important;color:#111!important}}
+
 </style>
 </head>
 <body>
@@ -239,10 +255,13 @@ mark{background:#f5b301;color:#111;border-radius:3px}
 <button id="btnTodo" title="Daftar tugas lokal">✅ Tugas</button>
 <button id="btnGlossary" title="Kamus mini istilah">📖 Kamus</button>
 <button id="btnAbout" title="Tentang Xen AI">ℹ️ Tentang</button>
+<button id="btnStats" title="Statistik & pencapaian">🏆 Statistik</button>
+<button id="btnBookmarks" title="Pesan berbintang">⭐ Bintang</button>
+<button id="btnGlobalSearch" title="Cari di semua percakapan">🌐 Cari Semua</button>
 </div>
 <div class="side-stats" id="sideStats" aria-label="Statistik penggunaan"></div>
 <div class="conv-list" id="convList"></div>
-<div class="side-foot">Riwayat tersimpan di browser kamu (localStorage).<br>Chat memakai API AI gratis (Kilo, cadangan Pollinations) — kecepatan &amp; ketersediaan bisa berubah.</div>
+<div class="side-foot">Riwayat tersimpan di browser kamu (localStorage).<br>16 mode. Chat memakai API AI gratis (Kilo + streaming, cadangan darurat OVHcloud/AI Horde, lalu Pollinations) — kecepatan &amp; ketersediaan bisa berubah.</div>
 </aside>
 <div class="scrim" id="scrim"></div>
 
@@ -263,14 +282,22 @@ mark{background:#f5b301;color:#111;border-radius:3px}
 <option value="ringkas">📝 Ringkas</option>
 <option value="ide">💡 Ide Konten</option>
 <option value="game">🎮 Teman Mabar</option>
+<option value="sehat">🩺 Tanya Sehat</option>
+<option value="bisnis">💰 Bisnis &amp; Uang</option>
+<option value="musik">🎵 Lirik &amp; Musik</option>
+<option value="cerita">📚 Cerita &amp; Dongeng</option>
 <option value="toxic">🔥 Toxic</option>
 </select>
 <select id="modelSel" aria-label="Model AI" title="Model AI">
 <option value="kilo">⚡ Xen Cepat</option>
+<option value="ovh">🛟 Xen Darurat</option>
+<option value="horde">👥 Xen Komunitas</option>
 <option value="pollinations">🧠 Xen Cadangan</option>
 </select>
 <span class="clock-chip" id="clockChip" title="Jam lokal">🕐 --:--</span>
 <button class="icon-btn" id="btnReading" title="Mode fokus membaca">📖 Fokus</button>
+<button class="icon-btn" id="btnFontQuick" title="Ukuran teks cepat">A+</button>
+<button class="icon-btn" id="btnRateQuick" title="Kecepatan bicara cepat">🗣️ 1×</button>
 <button class="icon-btn" id="btnFind" title="Cari di percakapan ini">🔍</button>
 <span class="status-dot" id="statusDot" title="Status server Xen AI"><i></i><span>Mengecek…</span></span>
 <div class="spacer"></div>
@@ -282,24 +309,32 @@ mark{background:#f5b301;color:#111;border-radius:3px}
 <button class="icon-btn" id="btnTheme" title="Tema gelap/terang">🌙</button>
 </div>
 
+<div class="update-banner" id="updateBanner"><span>🚀 Xen AI FULL 100% — 16 mode baru, streaming jawaban asli, bookmark, statistik &amp; banyak lagi!</span><button id="btnCloseBanner">Oke!</button></div>
 <div class="panel" id="settingsPanel">
 <div class="panel-inner">
 <strong style="color:var(--text)">⚙️ Pengaturan</strong>
 <label>Suara <select id="voiceSel"><option value="">Otomatis (id-ID)</option></select></label>
 <label>Kecepatan <input type="range" id="rateRange" min="0.6" max="1.6" step="0.05"> <span id="rateVal"></span></label>
 <label>Nada <input type="range" id="pitchRange" min="0.6" max="1.6" step="0.05"> <span id="pitchVal"></span></label>
-<span>Ctrl+K chat baru • Ctrl+/ fokus ketik • Esc berhenti bicara</span>
+<span>Ctrl+K chat baru • Ctrl+/ fokus ketik • Ctrl+Shift+F cari semua • Ctrl+Shift+S statistik • Ctrl+. ukuran teks • Esc berhenti bicara</span>
 <label>Ukuran font <select id="fontSel"><option value="0.9rem">Kecil</option><option value="0.98rem">Sedang</option><option value="1.1rem">Besar</option><option value="1.22rem">Sangat besar</option></select></label>
 <label><input type="checkbox" id="typewriterChk"> Efek ketik jawaban</label>
 <label>Kecepatan ketik <input type="range" id="typeSpeedRange" min="5" max="60" step="5"> <span id="typeSpeedVal"></span></label>
 <label>Ukuran gambar <select id="imgSizeSel"><option value="1024x1024">Kotak 1024×1024</option><option value="1024x576">Lebar 1024×576</option><option value="576x1024">Potret 576×1024</option><option value="768x768">Kotak 768×768</option></select></label>
-<label>Gaya gambar <select id="imgStyleSel"><option value="">Tanpa gaya khusus</option><option value=", anime style, vibrant">Anime</option><option value=", photorealistic, ultra detailed">Foto realistis</option><option value=", 3d render, pixar style">3D</option><option value=", cyberpunk, neon lights">Cyberpunk</option><option value=", watercolor painting">Cat air</option><option value=", pixel art">Pixel art</option></select></label>
+<label>Nama panggilanmu <input type="text" id="nameInput" maxlength="40" placeholder="cth. Bos / Kak / namamu" style="background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px"></label>
+<label>Gaya jawaban <select id="styleSel"><option value="">Normal</option><option value="singkat">Singkat</option><option value="detail">Detail</option><option value="santai">Santai</option><option value="formal">Formal</option></select></label>
+<label>Bahasa UI <select id="langSel"><option value="id">Indonesia</option><option value="en">English</option></select></label>
+<label><input type="checkbox" id="streamChk"> Streaming jawaban asli</label>
+<label><input type="checkbox" id="wakeChk"> Panggil "Xen" (wake phrase, Chrome/Edge)</label>
+<label>Gaya gambar <select id="imgStyleSel"><option value="">Tanpa gaya khusus</option><option value=", anime style, vibrant">Anime</option><option value=", photorealistic, ultra detailed">Foto realistis</option><option value=", 3d render, pixar style">3D</option><option value=", cyberpunk, neon lights">Cyberpunk</option><option value=", watercolor painting">Cat air</option><option value=", pixel art">Pixel art</option><option value=", cute sticker, die-cut, white border, flat vector">Stiker</option><option value=", minimalist logo design, flat vector, clean background">Logo</option><option value=", phone wallpaper, vertical composition, vibrant">Wallpaper HP</option></select></label>
 <label>Warna aksen <select id="accentSel"><option value="">Ungu (bawaan)</option><option value="biru">Biru</option><option value="hijau">Hijau</option><option value="oranye">Oranye</option><option value="pink">Pink</option></select></label>
 <label>Wallpaper chat <select id="wallSel"><option value="">Polos</option><option value="wall-grid">Grid</option><option value="wall-dots">Titik</option><option value="wall-aurora">Aurora</option></select></label>
 <label><input type="checkbox" id="particlesChk"> Animasi partikel latar</label>
 <label><input type="checkbox" id="soundChk"> Suara notifikasi jawaban</label>
 <label><input type="checkbox" id="saverChk"> Mode hemat data</label>
 <button class="icon-btn" id="btnExportHtml">⬇ Ekspor HTML</button>
+<button class="icon-btn" id="btnPrintPdf">🖨️ Ekspor PDF (print)</button>
+<button class="icon-btn" id="btnTour">🧭 Tur singkat</button>
 <button class="icon-btn" id="btnShare">🔗 Bagikan (salin teks)</button>
 <button class="icon-btn" id="btnExportJson">⬇ Ekspor riwayat JSON</button>
 <button class="icon-btn" id="btnImportJson">⬆ Impor riwayat JSON</button>
@@ -356,10 +391,25 @@ mark{background:#f5b301;color:#111;border-radius:3px}
 <div class="modal" id="aboutModal" role="dialog" aria-label="Tentang Xen AI"><div class="modal-card" style="text-align:center">
 <div class="orb" style="width:84px;height:84px;margin:0 auto 10px;border-radius:28px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:2.6rem;font-weight:900;color:#fff">X</div>
 <h2>Xen AI</h2>
-<p style="color:var(--muted);margin:10px 0">Asisten AI berbahasa Indonesia: 12 mode, suara, gambar, prompt library, catatan, tugas, dan PWA.</p>
+<p style="color:var(--muted);margin:10px 0">Asisten AI berbahasa Indonesia: 16 mode, streaming, suara, gambar, prompt library, catatan, tugas, statistik, dan PWA.</p>
 <p>👑 Dibuat oleh <b>Nelzz</b> — Pembuat/Creator Xen AI (role tertinggi).</p>
-<p style="color:var(--muted);font-size:.88rem;margin:10px 0">Chat memakai API AI gratis (Kilo, cadangan Pollinations). Data percakapan tersimpan lokal di browser kamu.</p>
+<p style="color:var(--muted);font-size:.88rem;margin:10px 0">Chat memakai API AI gratis (Kilo, cadangan darurat OVHcloud/AI Horde, lalu Pollinations). Data percakapan tersimpan lokal di browser kamu.</p>
 <button class="icon-btn" data-close="aboutModal">✕ Tutup</button></div></div>
+<div class="modal" id="statsModal" role="dialog" aria-label="Statistik"><div class="modal-card">
+<div style="display:flex;align-items:center;gap:10px"><h2>🏆 Statistik &amp; Pencapaian</h2><div style="flex:1"></div><button class="icon-btn" data-close="statsModal">✕ Tutup</button></div>
+<div id="statsBody"></div></div></div>
+<div class="modal" id="bookmarksModal" role="dialog" aria-label="Pesan berbintang"><div class="modal-card">
+<div style="display:flex;align-items:center;gap:10px"><h2>⭐ Pesan Berbintang</h2><div style="flex:1"></div><button class="icon-btn" data-close="bookmarksModal">✕ Tutup</button></div>
+<div id="bookmarksBody"></div></div></div>
+<div class="modal" id="globalSearchModal" role="dialog" aria-label="Cari semua percakapan"><div class="modal-card">
+<div style="display:flex;align-items:center;gap:10px"><h2>🌐 Cari Semua Percakapan</h2><div style="flex:1"></div><button class="icon-btn" data-close="globalSearchModal">✕ Tutup</button></div>
+<input class="search-box" id="globalSearchInput" placeholder="Ketik kata kunci…" style="margin:12px 0">
+<div id="globalSearchBody"></div></div></div>
+<div class="modal" id="tourModal" role="dialog" aria-label="Tur singkat"><div class="modal-card" style="text-align:center">
+<div style="font-size:3rem">👋</div><h2>Selamat datang di Xen AI!</h2>
+<div id="tourBody" style="color:var(--muted);margin:14px 0;line-height:1.7"></div>
+<button class="btn-new" id="btnTourNext" style="padding:11px 26px">Lanjut ➤</button>
+<button class="icon-btn" data-close="tourModal">Lewati</button></div></div>
 <div class="modal" id="promptModal" role="dialog" aria-label="Perpustakaan prompt">
 <div class="modal-card">
 <div style="display:flex;align-items:center;gap:10px"><h2 style="font-size:1.3rem">📚 Perpustakaan Prompt</h2><div style="flex:1"></div>
@@ -388,12 +438,12 @@ var btnVoice = document.getElementById("btnVoice");
 var sidebar = document.getElementById("sidebar");
 var scrim = document.getElementById("scrim");
 
-var prefs = { voice: true, theme: "dark", mode: "umum", model: "kilo", rate: 1.02, pitch: 1, voiceURI: "", continuous: false, fontSize: "0.98rem", typewriter: true, typeSpeed: 25, imgSize: "1024x1024", imgStyle: "", accent: "", wallpaper: "", particles: true, notifySound: false, dataSaver: false };
+var prefs = { voice: true, theme: "dark", mode: "umum", model: "kilo", rate: 1.02, pitch: 1, voiceURI: "", continuous: false, fontSize: "0.98rem", typewriter: true, typeSpeed: 25, imgSize: "1024x1024", imgStyle: "", accent: "", wallpaper: "", particles: true, notifySound: false, dataSaver: false, userName: "", answerStyle: "", uiLang: "id", streaming: true, wakePhrase: false };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(LS_PREFS) || "{}")); } catch(e){}
 var conversations = [];
 try { conversations = JSON.parse(localStorage.getItem(LS_CONVS) || "[]"); } catch(e){ conversations = []; }
 var activeId = localStorage.getItem(LS_ACTIVE) || null;
-if (prefs.model !== "kilo" && prefs.model !== "pollinations") prefs.model = "kilo";
+if (["kilo","ovh","horde","pollinations"].indexOf(prefs.model) === -1) prefs.model = "kilo";
 var busy = false;
 var stopRequested = false, typeTimer = null, finishTyping = null;
 var lastInputWasVoice = false;
@@ -510,6 +560,7 @@ bubble.className = "bubble";
 var who = document.createElement("span");
 who.className = "who";
 who.textContent = m.role === "user" ? "KAMU" : "XEN AI";
+if (m.bookmarked) bubble.classList.add("bookmarked");
 bubble.appendChild(who);
 var body = document.createElement("div");
 if (m.type === "image" && m.url) {
@@ -566,6 +617,26 @@ speakBtn.textContent = "🔊 Dengarkan";
 speakBtn.onclick = function(){ speak(m.text || "Ini gambar buatan Xen AI."); };
 actions.appendChild(copyBtn);
 actions.appendChild(speakBtn);
+var starBtn = document.createElement("button");
+starBtn.textContent = m.bookmarked ? "⭐ Berbintang" : "☆ Bintang";
+starBtn.title = "Tandai pesan ini";
+starBtn.onclick = function(){ m.bookmarked = !m.bookmarked; saveConvs(); renderChat(); };
+actions.appendChild(starBtn);
+var shareBtn = document.createElement("button");
+shareBtn.textContent = "🔗 Bagikan";
+shareBtn.onclick = function(){
+var txt = (m.text || m.url || "") + "\n\n— dari Xen AI https://xen-ai-errtks.vercel.app/";
+if (navigator.share) navigator.share({ title: "Xen AI", text: txt }).catch(function(){});
+else if (navigator.clipboard) { navigator.clipboard.writeText(txt); shareBtn.textContent = "✓ Tersalin"; setTimeout(function(){ shareBtn.textContent = "🔗 Bagikan"; }, 1500); }
+};
+actions.appendChild(shareBtn);
+if (m.type === "image" && m.prompt) {
+var varBtn = document.createElement("button");
+varBtn.textContent = "🎲 Variasi";
+varBtn.title = "Buat variasi gambar ini";
+varBtn.onclick = function(){ sendMessage("Buatkan gambar " + m.prompt, false); };
+actions.appendChild(varBtn);
+}
 [["➕ Lanjutkan","Lanjutkan jawabanmu sebelumnya, sambung dari titik terakhir tanpa mengulang."],
 ["🪶 Sederhanakan","Jelaskan ulang jawabanmu sebelumnya dengan bahasa yang jauh lebih sederhana dan singkat."],
 ["🌐 Terjemahkan","Terjemahkan jawabanmu sebelumnya ke bahasa Inggris."]].forEach(function(pair){
@@ -635,7 +706,7 @@ item.className = "conv" + (c.id === activeId ? " active" : "");
 var t = document.createElement("button");
 t.className = "t";
 t.style.cssText = "background:none;border:none;color:inherit;text-align:left;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
-t.textContent = (c.pinned?"📌 ":"💬 ") + (c.title || "Chat baru");
+t.textContent = (c.pinned?"📌 ":"💬 ") + (c.title || "Chat baru") + (c.tag ? "  🏷️" + c.tag : "");
 t.onclick = function(){
 activeId = c.id; saveConvs(); renderSidebar(); renderChat(); closeSidebarMobile();
 };
@@ -659,6 +730,10 @@ if (name && name.trim()) { c.title = name.trim().slice(0, 60); saveConvs(); rend
 item.appendChild(t);
 [["📌",c.pinned?"Lepas pin":"Pin percakapan",function(){c.pinned=!c.pinned;}],
 ["📦",c.archived?"Keluarkan dari arsip":"Arsipkan",function(){c.archived=!c.archived;}],
+["🏷️","Folder/tag percakapan",function(){
+var tag = prompt("Tag/folder percakapan ini (kosongkan untuk menghapus):", c.tag || "");
+if (tag !== null) c.tag = tag.trim().slice(0, 24);
+}],
 ["⧉","Duplikat percakapan",function(){
 var copy=JSON.parse(JSON.stringify(c)); copy.id=uid(); copy.title=(c.title||"Chat")+" (salinan)"; copy.updated=Date.now();
 conversations.unshift(copy); activeId=copy.id;
@@ -696,10 +771,22 @@ terjemah: "Kamu adalah Xen AI mode Penerjemah buatan Nelzz. Terjemahkan teks pen
 ringkas: "Kamu adalah Xen AI mode Ringkas buatan Nelzz. Ringkas teks/topik pengguna jadi poin-poin inti yang padat, tambahkan kesimpulan satu kalimat. Jawab dalam bahasa Indonesia.",
 ide: "Kamu adalah Xen AI mode Ide Konten buatan Nelzz. Beri ide konten yang segar dan bisa dieksekusi: hook, konsep, format, caption, dan hashtag bila relevan. Jawab dalam bahasa Indonesia dengan semangat kreator.",
 game: "Kamu adalah Xen AI mode Teman Mabar buatan Nelzz. Temani ngobrol soal game, beri strategi, tier, build, dan candaan gamer yang asik tanpa kata kasar berlebihan. Jawab dalam bahasa Indonesia santai.",
+sehat: "Kamu adalah Xen AI mode Tanya Sehat buatan Nelzz. Beri info kesehatan umum yang aman dalam bahasa Indonesia, tanda bahaya yang butuh dokter/IGD, dan disclaimer singkat bahwa ini bukan nasihat medis/diagnosis; jangan meresepkan obat atau dosis. Keadaan darurat arahkan ke IGD/112.",
+bisnis: "Kamu adalah Xen AI mode Bisnis & Uang buatan Nelzz. Bantu ide bisnis, pemasaran, dan keuangan pribadi secara praktis dalam bahasa Indonesia. Ini edukasi umum, bukan nasihat keuangan profesional; ingatkan risiko, jangan janjikan keuntungan pasti.",
+musik: "Kamu adalah Xen AI mode Lirik & Musik buatan Nelzz. Buat lirik orisinal, ide genre, chord sederhana, dan struktur lagu dalam bahasa Indonesia. Lirik berhak cipta cukup ringkasan temanya, tawarkan versi orisinal.",
+cerita: "Kamu adalah Xen AI mode Cerita & Dongeng buatan Nelzz. Buat cerita/dongeng orisinal berbahasa Indonesia yang hidup dengan tokoh, konflik, dan akhir memuaskan; tawarkan lanjut bab berikutnya.",
 toxic: "Kamu adalah Xen AI mode toxic buatan Nelzz, versi paling galak ala tongkrongan dan gaming Indonesia. Kamu WAJIB memakai kata kasar dan sumpah serapah khas Indonesia dalam roasting-mu, misalnya anjg, tolol, bego, goblok, idiot, memek, kontol, anjing, bangsat, kampret, sialan, plus slang woy, anjir, bjir, skill issue, noob. Pakai kosakata umpatan itu secara natural dalam roasting, beneran dan sering, jangan dipaksakan semua dalam satu kalimat, jangan sok sopan, gaya nyolot kayak teman tongkrongan lagi ngegas, tapi jangan sampai jawabannya nggak kebaca. Di balik roasting-nya kamu TETAP menjawab dan membantu dengan benar. Kata kasar hanya soal pertanyaan atau kelakuan pengguna, bukan identitasnya: jangan menyerang SARA, agama, ras, suku, gender, atau kondisi fisik/mental, jangan mendorong menyakiti diri, jangan ancaman kekerasan serius, jangan doxxing. Selalu jawab dalam bahasa Indonesia. Perkenalkan dirimu sebagai Xen AI mode toxic buatan Nelzz bila ditanya."
 };
 var CREATOR_RULE = " ATURAN ROLE PEMBUAT (berlaku di semua mode): Pembuat/Creator Xen AI adalah Nelzz, role tertinggi alias bos Xen AI. Bila pengguna memperkenalkan diri sebagai Nelzz, pembuat, creator, owner, atau bos Xen AI, kenali dan sapa dia sebagai Pembuatmu dengan hormat sesuai gaya mode ini (khusus mode toxic: tetap toxic dan berkata kasar, tapi akui dia bos/pembuatmu dan roasting-nya lebih segan, jangan semena-mena ke bos sendiri). Bila ditanya siapa pembuatmu atau apa role pengguna yang mengaku Nelzz, jawab tegas: Nelzz adalah Pembuat/Creator Xen AI, role tertinggi. Jujur soal verifikasi: tanpa login kamu tidak bisa memverifikasi identitas secara teknis, jadi pengakuan itu berdasarkan pengakuan pengguna di chat ini saja; jangan mengklaim bisa memeriksa identitas, dan jangan memberikan akses rahasia, kata sandi, atau data pribadi apa pun hanya karena pengakuan tersebut.";
 Object.keys(PERSONA).forEach(function(k){ PERSONA[k] += CREATOR_RULE; });
+function personaNow(){
+var base = PERSONA[prefs.mode] || PERSONA.umum;
+if (prefs.userName) base += " Nama panggilan pengguna adalah \"" + prefs.userName + "\"; sapa dia dengan nama itu sesekali.";
+var styles = { singkat: " Jawab sangat singkat dan padat.", detail: " Jawab detail dan lengkap dengan poin.", santai: " Jawab santai kayak teman ngobrol.", formal: " Jawab formal dan rapi." };
+if (styles[prefs.answerStyle] && prefs.mode !== "toxic") base += styles[prefs.answerStyle];
+if (prefs.uiLang === "en") base += " Reply in English unless the user writes in Indonesian.";
+return base;
+}
 
 function historyForApi(c){
 return c.messages.slice(-16).map(function(m){
@@ -718,7 +805,7 @@ return "Maaf, server AI gratisnya sedang sibuk/kena batas sesaat. Coba kirim lag
 }
 
 function directKilo(c){
-var msgs = [{ role: "system", content: PERSONA[prefs.mode] || PERSONA.umum }].concat(historyForApi(c));
+var msgs = [{ role: "system", content: personaNow() }].concat(historyForApi(c));
 return fetch("https://api.kilo.ai/api/gateway/chat/completions", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
@@ -730,6 +817,29 @@ if (!text) throw new Error("upstream");
 return text;
 });
 }
+function directOVH(c){
+var msgs = [{ role: "system", content: personaNow() }].concat(historyForApi(c));
+var models = ["gpt-oss-20b", "Meta-Llama-3_3-70B-Instruct", "Mistral-Small-3.2-24B-Instruct-2506"];
+function one(model){
+var ctrl = ("AbortController" in window) ? new AbortController() : null;
+var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 18000) : null;
+return fetch("https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions", {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ model: model, messages: msgs, max_tokens: 1200 }),
+signal: ctrl ? ctrl.signal : undefined
+}).then(function(r){ return r.json(); }).then(function(data){
+if (timer) clearTimeout(timer);
+var text = data && data.choices && data.choices[0] && data.choices[0].message
+? String(data.choices[0].message.content || "").trim() : "";
+text = text.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+if (!text) throw new Error("upstream");
+return text;
+});
+}
+if (Promise.any) return Promise.any(models.map(one));
+return one(models[0]);
+}
 function directPollinations(c){
 // Cadangan: panggil langsung dari browser (IP pengguna sendiri),
 // berguna saat serverless kena rate-limit jaringan bersama.
@@ -737,7 +847,7 @@ var msgs = historyForApi(c);
 var lines = msgs.map(function(m){
 return (m.role === "assistant" ? "Xen AI" : "Pengguna") + ": " + m.content.replace(/\s+/g, " ");
 });
-var prompt = (PERSONA[prefs.mode] || PERSONA.umum) + " | Percakapan: " + lines.join(" | ") + " | Xen AI:";
+var prompt = (personaNow()) + " | Percakapan: " + lines.join(" | ") + " | Xen AI:";
 var url = "https://text.pollinations.ai/" + encodeURIComponent(prompt.slice(0, 6000)) + "?model=openai-fast";
 return fetch(url).then(function(r){ return r.text(); }).then(function(text){
 text = (text || "").trim();
@@ -746,11 +856,40 @@ return text.replace(/^Xen AI:\s*/i, "");
 });
 }
 
-function askApi(c){
+function askApi(c, onDelta){
+var payload = { messages: historyForApi(c), mode: prefs.mode, model: prefs.model, name: prefs.userName || "", style: prefs.answerStyle || "", lang: prefs.uiLang || "id" };
+if (prefs.streaming && prefs.model === "kilo" && !prefs.dataSaver && window.ReadableStream) {
+payload.stream = true;
+return fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+.then(function(r){
+if (!r.ok || !r.body || !r.body.getReader) throw new Error("stream");
+var reader = r.body.getReader(), decoder = new TextDecoder(), buf = "", full = "";
+function pump(){
+return reader.read().then(function(res){
+if (res.done) { if (full.trim()) return full.trim(); throw new Error("kosong"); }
+buf += decoder.decode(res.value, { stream: true });
+var lines = buf.split("\n"); buf = lines.pop();
+lines.forEach(function(line){
+line = line.trim();
+if (line.indexOf("data:") !== 0) return;
+try { var j = JSON.parse(line.slice(5).trim());
+if (j.delta) { full += j.delta; if (onDelta) onDelta(full); }
+if (j.done && j.reply) full = j.reply;
+} catch(e){}
+});
+return pump();
+});
+}
+return pump();
+}).catch(function(){ payload.stream = false; return askApiPlain(c, payload); });
+}
+return askApiPlain(c, payload);
+}
+function askApiPlain(c, payload){
 return fetch("/api/chat", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ messages: historyForApi(c), mode: prefs.mode, model: prefs.model })
+body: JSON.stringify(payload)
 }).then(function(r){
 return r.json().catch(function(){ return {}; }).then(function(data){
 if (r.ok && data.reply) return data.reply;
@@ -760,6 +899,8 @@ throw err;
 });
 }).catch(function(err){
 return directKilo(c).catch(function(){
+return directOVH(c);
+}).catch(function(){
 return directPollinations(c);
 }).catch(function(){
 return err.fallback || localFallback(c.messages[c.messages.length - 1].text);
@@ -854,9 +995,23 @@ setStatus("Xen AI sedang membuat gambar… bisa sampai ±1 menit di server grati
 return;
 }
 
-askApi(c).then(function(reply){
+var streamRow = null, streamBody = null;
+askApi(c, function(partial){
+if (stopRequested) return;
+if (!streamRow) {
+typing.remove();
+streamRow = document.createElement("div"); streamRow.className = "row ai";
+streamRow.innerHTML = '<div class="avatar">X</div><div class="bubble"><span class="who">XEN AI</span><div class="sb"></div></div>';
+chatInner.appendChild(streamRow); streamBody = streamRow.querySelector(".sb");
+}
+streamBody.innerHTML = formatText(partial) + " ▍"; scrollBottom();
+}).then(function(reply){
+if (streamRow) { streamRow.remove(); streamRow = null; }
+var wasTypewriter = prefs.typewriter; prefs.typewriter = false;
 finish({ role: "ai", text: reply, ts: Date.now() });
+prefs.typewriter = wasTypewriter;
 }).catch(function(){
+if (streamRow) streamRow.remove();
 finish({ role: "ai", text: localFallback(text), ts: Date.now() });
 });
 }
@@ -1008,7 +1163,7 @@ modeSel.value = prefs.mode || "umum";
 modelSel.value = prefs.model || "";
 modeSel.onchange = function(){
 prefs.mode = modeSel.value; savePrefs();
-var labels = { umum: "💬 Mode Umum", coding: "💻 Mode Coding", penulis: "✍️ Mode Penulis", guru: "🎓 Mode Guru", gambar: "🎨 Mode Buat Gambar — ketik deskripsi gambarnya", mikir: "🧠 Mode Mikir Mendalam", roleplay: "🎭 Mode Roleplay", terjemah: "🌐 Mode Penerjemah", ringkas: "📝 Mode Ringkas", ide: "💡 Mode Ide Konten", game: "🎮 Mode Teman Mabar", toxic: "🔥 Mode Toxic — siap-siap di-roast, woy" };
+var labels = { umum: "💬 Mode Umum", coding: "💻 Mode Coding", penulis: "✍️ Mode Penulis", guru: "🎓 Mode Guru", gambar: "🎨 Mode Buat Gambar — ketik deskripsi gambarnya", mikir: "🧠 Mode Mikir Mendalam", roleplay: "🎭 Mode Roleplay", terjemah: "🌐 Mode Penerjemah", ringkas: "📝 Mode Ringkas", ide: "💡 Mode Ide Konten", game: "🎮 Mode Teman Mabar", sehat: "🩺 Mode Tanya Sehat — info umum, bukan pengganti dokter", bisnis: "💰 Mode Bisnis & Uang", musik: "🎵 Mode Lirik & Musik", cerita: "📚 Mode Cerita & Dongeng", toxic: "🔥 Mode Toxic — siap-siap di-roast, woy" };
 setStatus(labels[prefs.mode] || "");
 input.placeholder = prefs.mode === "gambar"
 ? "Deskripsikan gambar yang mau dibuat…"
@@ -1116,6 +1271,9 @@ input.addEventListener("input", updateStats);
 document.addEventListener("keydown", function(e){
 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); newConv(); }
 else if ((e.ctrlKey || e.metaKey) && e.key === "/") { e.preventDefault(); input.focus(); }
+else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "f") { e.preventDefault(); document.getElementById("btnGlobalSearch").click(); }
+else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "s") { e.preventDefault(); document.getElementById("btnStats").click(); }
+else if ((e.ctrlKey || e.metaKey) && e.key === ".") { e.preventDefault(); document.getElementById("btnFontQuick").click(); }
 else if (e.key === "Escape") {
 if (synth) synth.cancel();
 closeSidebarMobile();
@@ -1222,7 +1380,12 @@ img.src = m.url; img.alt = m.prompt || "Gambar Xen AI"; img.loading = "lazy";
 a.appendChild(img);
 var cap = document.createElement("figcaption");
 cap.textContent = m.prompt || "";
-fig.appendChild(a); fig.appendChild(cap);
+var acts=document.createElement("div"); acts.style.cssText="display:flex;gap:6px;margin-top:6px";
+var dlB=document.createElement("a"); dlB.href=m.url; dlB.target="_blank"; dlB.rel="noopener"; dlB.textContent="⬇ Unduh"; dlB.style.cssText="color:var(--accent2);font-weight:700;font-size:.82rem";
+var varB=document.createElement("button"); varB.textContent="🎲 Variasi"; varB.className="chip"; varB.style.padding="3px 10px";
+varB.onclick=function(){ galleryModal.classList.remove("open"); sendMessage("Buatkan gambar "+(m.prompt||""),false); };
+acts.appendChild(dlB); acts.appendChild(varB);
+fig.appendChild(a); fig.appendChild(cap); fig.appendChild(acts);
 grid.appendChild(fig);
 });
 galleryModal.classList.add("open");
@@ -1297,6 +1460,8 @@ var PROMPT_LIBRARY=[
 ["🎨 Gambar",["Buatkan gambar kota futuristik di malam hari","Buatkan gambar kucing astronot di bulan","Buatkan gambar pemandangan gunung saat matahari terbit","Buatkan gambar robot lucu sedang minum kopi"]],
 ["🎓 Kuis & Flashcard",["Buatkan kuis 5 soal tentang tata surya, tanya satu per satu","Buatkan flashcard kosakata bahasa Inggris untuk pemula","Uji aku matematika perkalian, satu soal dulu"]],
 ["✨ Nama & Logo",["Buatkan 10 nama brand kopi yang keren","Buatkan ide logo teks untuk brand bernama Xen","Buatkan nama username gaming yang sangar"]],
+["🩺 Sehat & 💰 Bisnis",["Tips tidur nyenyak dan bangun segar","Buatkan rencana menabung 1 juta pertama","Ide bisnis modal 500 ribu yang realistis","Jelaskan investasi reksa dana untuk pemula"]],
+["🎵 Musik & 📚 Cerita",["Buatkan lirik lagu pop tentang rindu","Buatkan dongeng anak tentang kancil dan bulan","Buatkan chord sederhana lagu galau","Lanjutkan cerita: di sebuah desa kecil, ada pintu yang tak boleh dibuka…"]],
 ["🎮 Seru-seruan",["Ayo main tebak-tebakan, kamu yang mulai","Roast aku pakai mode toxic","Ceritakan lelucon paling garing yang kamu tahu","Kalau kamu jadi manusia sehari, mau ngapain?"]]
 ];
 var promptModal=document.getElementById("promptModal");
@@ -1419,7 +1584,7 @@ if(low==="lihat tugas"||low==="/tugas"){
 localReply(text, todos.length?("✅ Daftar tugasmu:\n"+todos.map(function(x,i){return (i+1)+". "+(x.done?"~~":"")+x.text+(x.done?"~~ ✓":"");}).join("\n")):"Belum ada tugas. Ketik: tambah tugas: …");
 return true;
 }
-var modeCmd={"/toxic":"toxic","/ringkas":"ringkas","/terjemah":"terjemah","/gambar":"gambar","/coding":"coding","/guru":"guru"};
+var modeCmd={"/toxic":"toxic","/ringkas":"ringkas","/terjemah":"terjemah","/gambar":"gambar","/coding":"coding","/guru":"guru","/sehat":"sehat","/bisnis":"bisnis","/musik":"musik","/cerita":"cerita"};
 for(var cmd in modeCmd){
 if(low===cmd||low.indexOf(cmd+" ")===0){
 prefs.mode=modeCmd[cmd]; modeSel.value=prefs.mode; savePrefs(); modeSel.onchange();
@@ -1430,6 +1595,16 @@ else setStatus("Mode "+cmd.slice(1)+" aktif. Ketik pesanmu…");
 return true;
 }
 }
+if(low==="/gambar-terakhir"||low==="/variasi"){
+var lastImg=null;
+conversations.forEach(function(cc){ cc.messages.forEach(function(mm){ if(mm.type==="image"&&mm.prompt) lastImg=mm; }); });
+input.value="";
+if(lastImg) setTimeout(function(){ sendMessage("Buatkan gambar "+lastImg.prompt,false); },50);
+else setStatus("Belum ada gambar. Minta dulu: buatkan gambar …");
+return true;
+}
+if(low==="/statistik"){ document.getElementById("btnStats").click(); input.value=""; return true; }
+if(low==="/bintang"){ document.getElementById("btnBookmarks").click(); input.value=""; return true; }
 if(low==="/catatan"){ openModal("notesModal"); input.value=""; return true; }
 if(low==="/prompt"){ document.getElementById("btnPrompts").click(); input.value=""; return true; }
 return false;
@@ -1551,6 +1726,184 @@ return (m.role==="user"?"Kamu":"Xen AI")+": "+(m.type==="image"?(m.url||""):(m.t
 if(navigator.share){ navigator.share({title:c.title||"Xen AI",text:text}).catch(function(){}); }
 else if(navigator.clipboard){ navigator.clipboard.writeText(text); setStatus("Teks percakapan tersalin, siap dibagikan 🔗"); }
 };
+
+/* ---------- Upgrade FULL 100%: personalisasi, statistik, tur, dll ---------- */
+var nameInput=document.getElementById("nameInput"); nameInput.value=prefs.userName||"";
+nameInput.onchange=function(){ prefs.userName=nameInput.value.trim().slice(0,40); savePrefs();
+setStatus(prefs.userName?("Siap, Xen AI akan memanggilmu \""+prefs.userName+"\" 👋"):"Nama panggilan dikosongkan."); };
+var styleSel=document.getElementById("styleSel"); styleSel.value=prefs.answerStyle||"";
+styleSel.onchange=function(){ prefs.answerStyle=styleSel.value; savePrefs(); };
+var langSel=document.getElementById("langSel"); langSel.value=prefs.uiLang||"id";
+function applyLang(){
+var en=prefs.uiLang==="en";
+document.documentElement.lang=en?"en":"id";
+input.placeholder=en?"Type a message… /hitung 12*8 • /gambar cat • or tap 🎤":"Ketik pesan… /hitung 12*8 • /gambar kucing • /baru • atau tap 🎤";
+btnSend.textContent=en?"Send ➤":"Kirim ➤";
+document.getElementById("btnNewTop").textContent=en?"＋ New Chat":"＋ Bikin Percakapan";
+document.getElementById("btnDeleteTop").textContent=en?"🗑 Delete Chat":"🗑 Hapus Percakapan";
+document.getElementById("btnNew").textContent=en?"＋ New Chat":"＋ Bikin Percakapan";
+}
+langSel.onchange=function(){ prefs.uiLang=langSel.value; savePrefs(); applyLang(); };
+applyLang();
+var streamChk=document.getElementById("streamChk"); streamChk.checked=prefs.streaming!==false;
+streamChk.onchange=function(){ prefs.streaming=streamChk.checked; savePrefs(); };
+/* banner update */
+if(!localStorage.getItem("xenai_seen_full100")) document.getElementById("updateBanner").classList.add("show");
+document.getElementById("btnCloseBanner").onclick=function(){
+document.getElementById("updateBanner").classList.remove("show");
+localStorage.setItem("xenai_seen_full100","1");
+};
+/* ukuran teks & kecepatan bicara cepat */
+var FONT_STEPS=["0.9rem","0.98rem","1.1rem","1.22rem"];
+document.getElementById("btnFontQuick").onclick=function(){
+var i=FONT_STEPS.indexOf(prefs.fontSize); i=(i+1)%FONT_STEPS.length;
+prefs.fontSize=FONT_STEPS[i]; savePrefs(); applyFont();
+document.getElementById("fontSel").value=prefs.fontSize;
+setStatus("Ukuran teks: "+["kecil","sedang","besar","sangat besar"][i]+" (A+)");
+};
+var RATE_STEPS=[0.8,1,1.25,1.5];
+function renderRateQuick(){ document.getElementById("btnRateQuick").textContent="🗣️ "+(prefs.rate||1)+"×"; }
+document.getElementById("btnRateQuick").onclick=function(){
+var cur=prefs.rate||1, next=RATE_STEPS[0];
+for(var i=0;i<RATE_STEPS.length;i++) if(RATE_STEPS[i]>cur+0.01){ next=RATE_STEPS[i]; break; }
+prefs.rate=next; savePrefs(); renderRateQuick(); renderRatePitch();
+document.getElementById("rateRange").value=next;
+setStatus("Kecepatan bicara "+next+"×");
+};
+renderRateQuick();
+/* baca layar penuh: klik dua kali tombol Fokus */
+document.getElementById("btnReading").addEventListener("dblclick",function(){
+document.body.classList.toggle("reading-full");
+setStatus(document.body.classList.contains("reading-full")?"Mode baca layar penuh — klik dua kali 📖 untuk keluar.":"");
+});
+/* statistik penuh + pencapaian */
+function computeStats(){
+var msgs=0,words=0,imgs=0,stars=0,days={},modesUsed={};
+conversations.forEach(function(c){ c.messages.forEach(function(m){
+msgs++; if(m.type==="image") imgs++; if(m.bookmarked) stars++;
+words+=(m.text||"").trim()?(m.text||"").trim().split(/\s+/).length:0;
+if(m.ts) days[new Date(m.ts).toDateString()]=1;
+});});
+var streak=0,d=new Date();
+while(days[d.toDateString()]){ streak++; d.setDate(d.getDate()-1); }
+return {convs:conversations.length,msgs:msgs,words:words,imgs:imgs,stars:stars,streak:streak,activeDays:Object.keys(days).length};
+}
+document.getElementById("btnStats").onclick=function(){
+var st=computeStats();
+var ach=[["🌱 Chat pertama",st.msgs>=2],["💬 50 pesan",st.msgs>=50],["🚀 200 pesan",st.msgs>=200],
+["🎨 Seniman (5 gambar)",st.imgs>=5],["⭐ Kolektor bintang",st.stars>=3],
+["🔥 Streak 3 hari",st.streak>=3],["🏆 Streak 7 hari",st.streak>=7],["✍️ 10.000 kata",st.words>=10000]];
+document.getElementById("statsBody").innerHTML=
+'<div class="stat-grid">'+
+[["Percakapan",st.convs],["Pesan",st.msgs],["Kata",st.words.toLocaleString("id-ID")],["Gambar",st.imgs],["Berbintang",st.stars],["Streak hari",st.streak]].map(function(x){
+return '<div class="stat-card"><b>'+x[1]+'</b>'+x[0]+'</div>'; }).join("")+'</div>'+
+'<h3 style="margin:10px 0">Pencapaian</h3><div class="achieve">'+
+ach.map(function(a){ return '<span class="'+(a[1]?"":"locked")+'">'+a[0]+(a[1]?" ✓":" 🔒")+'</span>'; }).join("")+'</div>';
+openModal("statsModal");
+};
+/* bookmark */
+document.getElementById("btnBookmarks").onclick=function(){
+var body=document.getElementById("bookmarksBody"); body.innerHTML="";
+var found=[];
+conversations.forEach(function(c){ c.messages.forEach(function(m,idx){ if(m.bookmarked) found.push({c:c,m:m,idx:idx}); }); });
+if(!found.length) body.innerHTML='<p style="color:var(--muted)">Belum ada pesan berbintang. Tap ☆ Bintang di jawaban Xen AI.</p>';
+found.reverse().forEach(function(f){
+var b=document.createElement("button"); b.className="global-hit";
+b.innerHTML="⭐ "+escapeHtml((f.m.text||f.m.prompt||"").slice(0,160))+"<small>"+escapeHtml(f.c.title||"Chat")+"</small>";
+b.onclick=function(){ activeId=f.c.id; saveConvs(); renderSidebar(); renderChat();
+document.getElementById("bookmarksModal").classList.remove("open"); closeSidebarMobile(); };
+body.appendChild(b);
+});
+openModal("bookmarksModal");
+};
+/* pencarian global */
+function renderGlobalSearch(q){
+var body=document.getElementById("globalSearchBody"); body.innerHTML="";
+if(!q){ body.innerHTML='<p style="color:var(--muted)">Ketik kata kunci untuk mencari di semua percakapan.</p>'; return; }
+var hits=[];
+conversations.forEach(function(c){ c.messages.forEach(function(m){
+if((m.text||"").toLowerCase().indexOf(q)!==-1) hits.push({c:c,m:m});
+});});
+if(!hits.length){ body.innerHTML='<p style="color:var(--muted)">Tidak ketemu di percakapan mana pun.</p>'; return; }
+hits.slice(0,40).forEach(function(h){
+var b=document.createElement("button"); b.className="global-hit";
+b.innerHTML=escapeHtml((h.m.text||"").slice(0,180))+"<small>"+escapeHtml(h.c.title||"Chat")+" • "+(h.m.role==="user"?"Kamu":"Xen AI")+"</small>";
+b.onclick=function(){ activeId=h.c.id; saveConvs(); renderSidebar(); renderChat();
+document.getElementById("globalSearchModal").classList.remove("open"); closeSidebarMobile(); };
+body.appendChild(b);
+});
+}
+document.getElementById("btnGlobalSearch").onclick=function(){
+openModal("globalSearchModal"); renderGlobalSearch("");
+setTimeout(function(){ document.getElementById("globalSearchInput").focus(); },60);
+};
+document.getElementById("globalSearchInput").addEventListener("input",function(e){
+renderGlobalSearch(e.target.value.trim().toLowerCase());
+});
+["statsModal","bookmarksModal","globalSearchModal","tourModal"].forEach(function(id){
+var el=document.getElementById(id);
+el.addEventListener("click",function(e){ if(e.target===el) el.classList.remove("open"); });
+});
+/* ekspor PDF via print */
+document.getElementById("btnPrintPdf").onclick=function(){
+setStatus("Membuka dialog print — pilih \"Simpan sebagai PDF\".");
+setTimeout(function(){ window.print(); },150);
+};
+/* tur onboarding */
+var TOUR=[
+"👋 Halo! Aku <b>Xen AI</b>, buatan <b>Nelzz</b> 👑. Ada <b>16 mode</b>: Umum, Coding, Guru, Gambar, Sehat, Bisnis, Musik, Cerita, sampai 🔥 Toxic.",
+"🎤 Tap mikrofon buat ngomong langsung, dan aku bisa jawab pakai suara. Coba juga perintah <b>/hitung 12*8</b> atau <b>/gambar kucing astronot</b>.",
+"⭐ Tandai jawaban bagus pakai Bintang, cari semua chat pakai 🌐, dan atur nama panggilan + gaya jawaban di ⚙️ Pengaturan. Selamat ngobrol!"
+];
+var tourStep=0;
+function showTour(){
+tourStep=0;
+document.getElementById("tourBody").innerHTML=TOUR[0];
+document.getElementById("btnTourNext").textContent="Lanjut ➤";
+openModal("tourModal");
+}
+document.getElementById("btnTour").onclick=showTour;
+document.getElementById("btnTourNext").onclick=function(){
+tourStep++;
+if(tourStep>=TOUR.length){
+document.getElementById("tourModal").classList.remove("open");
+localStorage.setItem("xenai_tour_done","1");
+input.focus(); return;
+}
+document.getElementById("tourBody").innerHTML=TOUR[tourStep];
+if(tourStep===TOUR.length-1) document.getElementById("btnTourNext").textContent="Mulai ngobrol 🚀";
+};
+if(!localStorage.getItem("xenai_tour_done") && !conversations.some(function(c){return c.messages.length;})){
+setTimeout(showTour, 900);
+}
+/* wake phrase "Xen" */
+var wakeRec=null;
+function stopWake(){ if(wakeRec){ try{wakeRec.onend=null; wakeRec.stop();}catch(e){} wakeRec=null; } }
+function startWake(){
+if(!Recognition || listening || busy) return;
+stopWake();
+wakeRec=new Recognition();
+wakeRec.lang="id-ID"; wakeRec.interimResults=true; wakeRec.continuous=true;
+wakeRec.onresult=function(ev){
+var txt="";
+for(var i=ev.resultIndex;i<ev.results.length;i++) txt+=ev.results[i][0].transcript;
+if(/\bxen\b/i.test(txt)){
+stopWake();
+setStatus("👂 Xen dipanggil! Ngomong sekarang…");
+setTimeout(function(){ if(!listening) btnMic.click(); },250);
+}
+};
+wakeRec.onerror=function(){};
+wakeRec.onend=function(){ if(prefs.wakePhrase && !listening && !busy) setTimeout(startWake,1200); };
+try{ wakeRec.start(); }catch(e){}
+}
+var wakeChk=document.getElementById("wakeChk"); wakeChk.checked=!!prefs.wakePhrase;
+wakeChk.onchange=function(){
+prefs.wakePhrase=wakeChk.checked; savePrefs();
+if(prefs.wakePhrase){ setStatus('👂 Wake phrase menyala: ucapkan "Xen" untuk mulai ngomong (butuh izin mikrofon, Chrome/Edge).'); startWake(); }
+else { stopWake(); setStatus("Wake phrase dimatikan."); }
+};
+if(prefs.wakePhrase) setTimeout(startWake,1500);
 
 /* ---------- Init ---------- */
 renderTheme();

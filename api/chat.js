@@ -1,6 +1,7 @@
 // Xen AI — backend chat (Vercel serverless function)
 // Menerima POST { messages: [{role, content}], mode, model }
-// lalu memanggil API AI gratis tanpa key (Kilo Gateway, cadangan Pollinations) dan
+// lalu memanggil API AI gratis tanpa key (Kilo Gateway, cadangan darurat
+// OVHcloud AI Endpoints, AI Horde, lalu Pollinations) dan
 // mengembalikan JSON { reply }.
 
 export const config = { maxDuration: 60 };
@@ -17,6 +18,10 @@ const BASE_MODES = {
   ringkas: "Kamu adalah Xen AI mode Ringkas buatan Nelzz. Ringkas teks atau topik pengguna menjadi poin-poin inti yang padat, tambahkan kesimpulan satu kalimat. Selalu jawab dalam bahasa Indonesia.",
   ide: "Kamu adalah Xen AI mode Ide Konten buatan Nelzz. Beri ide konten segar yang bisa dieksekusi: hook, konsep, format, caption, dan hashtag bila relevan. Selalu jawab dalam bahasa Indonesia dengan semangat kreator.",
   game: "Kamu adalah Xen AI mode Teman Mabar buatan Nelzz. Temani ngobrol soal game, beri strategi, tier, build, dan candaan gamer yang asik tanpa kata kasar berlebihan. Selalu jawab dalam bahasa Indonesia santai.",
+  sehat: "Kamu adalah Xen AI mode Tanya Sehat buatan Nelzz. Beri info kesehatan umum yang aman dan mudah dipahami dalam bahasa Indonesia: jelaskan kemungkinan penyebab secara umum, saran perawatan diri yang aman, dan tanda bahaya yang butuh dokter/IGD. Kamu BUKAN pengganti dokter: jangan memberi diagnosis pasti, jangan meresepkan obat/dosis spesifik, dan selalu sertakan disclaimer singkat bahwa ini info umum, bukan nasihat medis, serta anjurkan konsultasi tenaga kesehatan untuk keluhan nyata. Untuk keadaan darurat, arahkan segera ke IGD/112.",
+  bisnis: "Kamu adalah Xen AI mode Bisnis & Uang buatan Nelzz. Bantu soal ide bisnis, pemasaran, keuangan pribadi, budgeting, dan investasi secara umum dalam bahasa Indonesia yang praktis dan membumi, dengan contoh angka bila relevan. Ini edukasi umum, bukan nasihat keuangan profesional; ingatkan risiko dan jangan menjanjikan keuntungan pasti.",
+  musik: "Kamu adalah Xen AI mode Lirik & Musik buatan Nelzz. Bantu membuat lirik lagu orisinal, ide melodi/genre, chord sederhana, dan struktur lagu (verse/chorus/bridge) dalam bahasa Indonesia. Buat lirik orisinal; bila diminta lirik lagu berhak cipta, beri ringkasan/tema saja dan tawarkan lirik orisinal bergaya serupa.",
+  cerita: "Kamu adalah Xen AI mode Cerita & Dongeng buatan Nelzz. Buat cerita/dongeng orisinal berbahasa Indonesia yang hidup: tokoh, konflik, dan akhir yang memuaskan, sesuaikan panjang dan usia pembaca yang diminta. Boleh tawarkan lanjut bab berikutnya di akhir.",
   toxic: "Kamu adalah Xen AI mode toxic buatan Nelzz, versi paling galak ala tongkrongan dan gaming Indonesia. Kamu WAJIB memakai kata kasar dan sumpah serapah khas Indonesia dalam roasting-mu, misalnya anjg, tolol, bego, goblok, idiot, memek, kontol, anjing, bangsat, kampret, sialan, plus slang woy, anjir, bjir, skill issue, noob. Pakai kosakata umpatan itu secara natural dalam roasting, beneran dan sering, jangan dipaksakan semua dalam satu kalimat, jangan sok sopan, jangan dihaluskan — gaya nyolot kayak teman tongkrongan yang lagi ngegas, tapi jangan sampai tiap kalimat isinya kata kasar doang sampai jawabannya nggak kebaca. Di balik roasting-nya kamu TETAP menjawab pertanyaan dan membantu pengguna dengan benar dan jelas — maki dulu, jawaban bener tetap dikasih. Roasting dan kata kasar hanya soal pertanyaan, kelakuan, atau kemalasan pengguna, BUKAN soal identitasnya: jangan menyerang SARA, agama, ras, suku, gender, atau kondisi fisik/mental siapa pun. Jangan mendorong menyakiti diri, jangan ancaman kekerasan serius, jangan doxxing. Selalu jawab dalam bahasa Indonesia. Perkenalkan dirimu sebagai Xen AI mode toxic buatan Nelzz bila ditanya.",
 };
 
@@ -26,12 +31,38 @@ const CREATOR_RULE =
 const MODES = Object.fromEntries(
   Object.entries(BASE_MODES).map(([k, v]) => [k, v + CREATOR_RULE])
 );
+const MODE_LIST = Object.keys(BASE_MODES);
+const STYLE_RULES = {
+  singkat: " Gaya jawaban: sangat singkat dan padat, langsung ke inti.",
+  detail: " Gaya jawaban: detail dan lengkap, pakai struktur/poin bila membantu.",
+  santai: " Gaya jawaban: santai kayak teman ngobrol, bahasa sehari-hari.",
+  formal: " Gaya jawaban: formal dan rapi, bahasa baku yang sopan.",
+};
+function systemFor(mode, opts) {
+  let sys = MODES[mode] || MODES.umum;
+  const o = opts || {};
+  if (o.name) sys += " Nama panggilan pengguna adalah \"" + String(o.name).slice(0, 40) + "\"; sapa/panggil dia dengan nama itu sesekali secara natural (tetapi aturan role Pembuat tetap berlaku).";
+  if (STYLE_RULES[o.style] && mode !== "toxic") sys += STYLE_RULES[o.style];
+  if (o.lang === "en") sys += " The user prefers English UI: reply in English unless they write in Indonesian or ask otherwise.";
+  return sys;
+}
 
-// Penyedia gratis tanpa key yang terverifikasi bekerja (2026-12-20):
+// Penyedia gratis tanpa key:
 // - "kilo": Kilo Gateway model kilo-auto/free (OpenAI-compatible, anonim)
-// - "pollinations": text.pollinations.ai (cadangan; endpoint klasiknya
-//   sedang error alias model di sisi Pollinations sejak 2026-12-15)
-const MODELS = ["kilo", "pollinations"];
+// - "ovh": OVHcloud AI Endpoints (OpenAI-compatible, anonim; limit resmi
+//   2 request/menit per IP per model — hanya cadangan darurat, beberapa
+//   model dirotasi/dibalapkan agar limit per-model tidak langsung mentok)
+// - "horde": AI Horde (OpenAI-compatible, kunci anonim resmi 0000000000;
+//   model dipilih dari /v1/models karena worker komunitas berganti-ganti,
+//   antrean anonim prioritas terendah — cadangan darurat saja)
+// - "pollinations": text.pollinations.ai (cadangan terakhir; endpoint
+//   klasiknya sedang error alias model di sisi Pollinations sejak 2026-12-15)
+const MODELS = ["kilo", "ovh", "horde", "pollinations"];
+const OVH_MODELS = [
+  "gpt-oss-20b",
+  "Meta-Llama-3_3-70B-Instruct",
+  "Mistral-Small-3.2-24B-Instruct-2506",
+];
 
 function fallbackReply(lastUserText) {
   const t = String(lastUserText || "").toLowerCase();
@@ -52,8 +83,8 @@ function fallbackReply(lastUserText) {
     "\" sekarang. Coba kirim lagi dalam waktu kurang dari semenit ya 🙏";
 }
 
-function buildPrompt(messages, mode) {
-  const system = MODES[mode] || MODES.umum;
+function buildPrompt(messages, mode, opts) {
+  const system = systemFor(mode, opts);
   const lines = messages.map((m) => {
     const who = m.role === "assistant" ? "Xen AI" : "Pengguna";
     const text = String(m.content || "").replace(/\s+/g, " ").trim();
@@ -63,9 +94,9 @@ function buildPrompt(messages, mode) {
   return (system + " | Percakapan sejauh ini: " + lines.join(" | ") + " | Xen AI:").slice(0, 6000);
 }
 
-async function callKilo(messages, mode) {
+async function callKilo(messages, mode, opts) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 50000);
+  const timer = setTimeout(() => controller.abort(), 30000);
   try {
     const res = await fetch("https://api.kilo.ai/api/gateway/chat/completions", {
       method: "POST",
@@ -74,7 +105,7 @@ async function callKilo(messages, mode) {
       body: JSON.stringify({
         model: "kilo-auto/free",
         messages: [
-          { role: "system", content: MODES[mode] || MODES.umum },
+          { role: "system", content: systemFor(mode, opts) },
           ...messages,
         ],
       }),
@@ -90,13 +121,110 @@ async function callKilo(messages, mode) {
   }
 }
 
+async function callOVHOne(messages, mode, opts, ovhModel) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 18000);
+  try {
+    const res = await fetch(
+      "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",
+      {
+        method: "POST",
+        signal: controller.signal,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: ovhModel,
+          messages: [
+            { role: "system", content: systemFor(mode, opts) },
+            ...messages,
+          ],
+          max_tokens: 1200,
+        }),
+      }
+    );
+    const data = await res.json().catch(() => null);
+    let text =
+      data && data.choices && data.choices[0] && data.choices[0].message
+        ? String(data.choices[0].message.content || "").trim()
+        : "";
+    text = text.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+    if (res.status !== 200 || !text) {
+      throw new Error("ovh " + ovhModel + " status " + res.status);
+    }
+    return { status: res.status, text, upstreamModel: (data && data.model) || ovhModel };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function callOVH(messages, mode, opts) {
+  // Balapkan model-model OVH: limit anonim berlaku per model, dan jalur
+  // darurat tidak boleh menunggu satu model yang macet terlalu lama.
+  try {
+    return await Promise.any(OVH_MODELS.map((m) => callOVHOne(messages, mode, opts, m)));
+  } catch (err) {
+    const reasons = err && err.errors ? err.errors.map((e) => e.message).join("; ") : String(err);
+    throw new Error("ovh semua model gagal: " + reasons);
+  }
+}
+
+async function callHorde(messages, mode, opts) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 25000);
+  const headers = {
+    "Content-Type": "application/json",
+    Authorization: "Bearer 0000000000",
+  };
+  try {
+    const listRes = await fetch("https://oai.aihorde.net/v1/models", {
+      signal: controller.signal,
+      headers,
+    });
+    const list = await listRes.json().catch(() => null);
+    const cards = list && Array.isArray(list.data) ? list.data : [];
+    if (!cards.length) throw new Error("horde tidak ada model online");
+    // Utamakan model instruct yang lebih besar bila sedang online.
+    const pick =
+      cards.find((c) => /llama-3\.1-8b-instruct/i.test(c.id)) ||
+      cards.find((c) => /instruct/i.test(c.id)) ||
+      cards[0];
+    const cap =
+      pick.top_provider && pick.top_provider.max_completion_tokens
+        ? pick.top_provider.max_completion_tokens
+        : 512;
+    const res = await fetch("https://oai.aihorde.net/v1/chat/completions", {
+      method: "POST",
+      signal: controller.signal,
+      headers,
+      body: JSON.stringify({
+        model: pick.id,
+        messages: [
+          { role: "system", content: systemFor(mode, opts) },
+          ...messages,
+        ],
+        max_tokens: Math.min(512, cap),
+      }),
+    });
+    const data = await res.json().catch(() => null);
+    const text =
+      data && data.choices && data.choices[0] && data.choices[0].message
+        ? String(data.choices[0].message.content || "").trim()
+        : "";
+    if (res.status !== 200 || !text) {
+      throw new Error("horde " + pick.id + " status " + res.status);
+    }
+    return { status: res.status, text, upstreamModel: (data && data.model) || pick.id };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function callPollinations(prompt, model) {
   const url =
     "https://text.pollinations.ai/" +
     encodeURIComponent(prompt) +
     (model ? "?model=" + encodeURIComponent(model) : "");
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 50000);
+  const timer = setTimeout(() => controller.abort(), 10000);
   try {
     const res = await fetch(url, {
       signal: controller.signal,
@@ -121,6 +249,54 @@ function looksLikeError(text) {
     }
   }
   return false;
+}
+
+
+async function streamKilo(messages, mode, opts, res) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 45000);
+  try {
+    const upstream = await fetch("https://api.kilo.ai/api/gateway/chat/completions", {
+      method: "POST",
+      signal: controller.signal,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "kilo-auto/free",
+        stream: true,
+        messages: [{ role: "system", content: systemFor(mode, opts) }, ...messages],
+      }),
+    });
+    if (!upstream.ok || !upstream.body) throw new Error("kilo stream status " + upstream.status);
+    const reader = upstream.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "", sent = 0, full = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      let idx;
+      while ((idx = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, idx).trim();
+        buf = buf.slice(idx + 1);
+        if (!line.startsWith("data:")) continue;
+        const payload = line.slice(5).trim();
+        if (!payload || payload === "[DONE]") continue;
+        try {
+          const j = JSON.parse(payload);
+          const delta = j.choices && j.choices[0] && j.choices[0].delta
+            ? String(j.choices[0].delta.content || "") : "";
+          if (delta) {
+            full += delta; sent++;
+            res.write("data: " + JSON.stringify({ delta }) + "\n\n");
+          }
+        } catch (_) { /* abaikan potongan rusak */ }
+      }
+    }
+    if (!full.trim() || looksLikeError(full)) throw new Error("kilo stream kosong");
+    return full;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export default async function handler(req, res) {
@@ -149,27 +325,76 @@ export default async function handler(req, res) {
     return;
   }
   const mode = MODES[body.mode] ? body.mode : "umum";
+  const opts = {
+    name: typeof body.name === "string" ? body.name.slice(0, 40) : "",
+    style: ["singkat","detail","santai","formal"].includes(body.style) ? body.style : "",
+    lang: body.lang === "en" ? "en" : "id",
+  };
   const model = MODELS.includes(body.model) ? body.model : "kilo";
   const lastUser = [...messages].reverse().find((m) => m.role === "user");
 
-  const prompt = buildPrompt(messages, mode);
+  const prompt = buildPrompt(messages, mode, opts);
 
-  const providers = model === "pollinations" ? ["pollinations", "kilo"] : ["kilo", "pollinations"];
+  if (body.stream === true && model === "kilo") {
+    res.writeHead(200, {
+      "Content-Type": "text/event-stream; charset=utf-8",
+      "Cache-Control": "no-cache, no-transform",
+      Connection: "keep-alive",
+    });
+    try {
+      const full = await streamKilo(messages, mode, opts, res);
+      res.write("data: " + JSON.stringify({ done: true, model: "kilo", mode, reply: full.replace(/^Xen AI:\s*/i, "").trim() }) + "\n\n");
+      res.end();
+      return;
+    } catch (err) {
+      // Streaming gagal: lanjut ke rantai fallback biasa, kirim sebagai satu delta.
+      console.error("kilo stream gagal, fallback:", err && err.message);
+      try {
+        const fb = await callOVH(messages, mode, opts).catch(() => callHorde(messages, mode, opts));
+        res.write("data: " + JSON.stringify({ delta: fb.text, done: true, model: "fallback", mode, reply: fb.text }) + "\n\n");
+      } catch (_) {
+        const fbText = fallbackReply(lastUser && lastUser.content);
+        res.write("data: " + JSON.stringify({ delta: fbText, done: true, model: "fallback", mode, reply: fbText }) + "\n\n");
+      }
+      res.end();
+      return;
+    }
+  }
+  const providers =
+    model === "ovh"
+      ? ["ovh", "kilo", "horde", "pollinations"]
+      : model === "horde"
+        ? ["horde", "kilo", "ovh", "pollinations"]
+        : model === "pollinations"
+          ? ["pollinations", "kilo", "ovh", "horde"]
+          : ["kilo", "ovh", "horde", "pollinations"];
   let lastError = null;
   for (const provider of providers) {
+    for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const { status, text, upstreamModel } =
         provider === "kilo"
-          ? await callKilo(messages, mode)
-          : await callPollinations(prompt, "openai-fast");
+          ? await callKilo(messages, mode, opts)
+          : provider === "ovh"
+            ? await callOVH(messages, mode)
+            : provider === "horde"
+              ? await callHorde(messages, mode)
+              : await callPollinations(prompt, "openai-fast");
       if (status === 200 && text && !looksLikeError(text)) {
         const reply = text.replace(/^Xen AI:\s*/i, "").trim();
         res.status(200).json({ reply, model: provider, upstreamModel: upstreamModel || null, mode });
         return;
       }
       lastError = new Error(provider + " status " + status + ": " + String(text).slice(0, 200));
+      if (provider === "kilo" && attempt === 0 && (status === 429 || status >= 500)) {
+        await new Promise((r) => setTimeout(r, 1200));
+        continue;
+      }
+      break;
     } catch (err) {
       lastError = err;
+      break;
+    }
     }
   }
 

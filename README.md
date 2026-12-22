@@ -21,8 +21,8 @@ input suara, jawaban bersuara, dan buat gambar. Dibuat oleh **Nelzz**, Pembuat/C
 - 🎭 **Mode/persona:** Umum, Coding, Penulis, Guru, Buat Gambar, dan
   🔥 Toxic (galak ala tongkrongan/gaming, suka nge-roast tapi tetap
   menjawab dengan benar).
-- ⚡ **Pilihan penyedia:** Xen Cepat (Kilo Gateway `kilo-auto/free`)
-  atau Xen Cadangan (Pollinations).
+- ⚡ **Pilihan penyedia:** Xen Cepat (Kilo Gateway `kilo-auto/free`),
+  Xen Darurat (OVHcloud AI Endpoints), atau Xen Cadangan (Pollinations).
 - 🌙 **Tema gelap/terang**, responsif untuk HP, salin jawaban,
   indikator mengetik, Enter untuk kirim / Shift+Enter baris baru.
 - 🚀 **Upgrade 10x:** markdown + syntax highlight dengan tombol salin
@@ -42,11 +42,15 @@ input suara, jawaban bersuara, dan buat gambar. Dibuat oleh **Nelzz**, Pembuat/C
   `POST { messages: [{role, content}], mode, model }`, memberi system
   prompt Xen AI sesuai mode, memanggil API AI gratis tanpa key
   (utama: Kilo Gateway `https://api.kilo.ai/api/gateway/chat/completions`
-  model `kilo-auto/free`; cadangan: Pollinations
-  `https://text.pollinations.ai/…`), dan mengembalikan JSON `{ reply }`.
+  model `kilo-auto/free`; cadangan darurat: OVHcloud AI Endpoints
+  `https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions`
+  model `gpt-oss-20b` / `Meta-Llama-3_3-70B-Instruct` /
+  `Mistral-Small-3.2-24B-Instruct-2506` dibalapkan; cadangan terakhir:
+  Pollinations `https://text.pollinations.ai/…`), dan mengembalikan
+  JSON `{ reply, model, upstreamModel, mode }`.
   Input divalidasi dan dibatasi (maks. 20 pesan, 4.000 karakter/pesan).
 - Gambar dibuat lewat `https://image.pollinations.ai/prompt/…`.
-- Bila backend gagal, browser mencoba memanggil Kilo lalu Pollinations
+- Bila backend gagal, browser mencoba memanggil Kilo, lalu OVHcloud, lalu Pollinations
   langsung (IP pengguna sendiri); bila tetap gagal, chat menampilkan
   jawaban cadangan lokal agar tidak mati total.
 - `manifest.json` + `icon.svg` — PWA agar bisa di-install.
@@ -55,7 +59,9 @@ input suara, jawaban bersuara, dan buat gambar. Dibuat oleh **Nelzz**, Pembuat/C
 ## Catatan
 
 Chat memakai API AI gratis tanpa API key (Kilo Gateway, cadangan
-Pollinations) dan gambar memakai Pollinations. Kecepatan dan
+darurat OVHcloud AI Endpoints, lalu Pollinations) dan gambar memakai
+Pollinations. Limit anonim OVHcloud resmi 2 request/menit per IP per
+model, jadi OVH hanya jalur darurat bila Kilo gagal — bukan jalur utama. Kecepatan dan
 ketersediaannya bisa berubah sewaktu-waktu — endpoint teks klasik
 Pollinations sendiri sedang error di sisi mereka sejak 2026-12-15,
 karena itu Kilo dijadikan jalur utama. Bila kena batas pemakaian
@@ -123,3 +129,36 @@ Deploy production saat ini ada di Vercel project `xen-ai-errtks`.
   notifikasi opsional, 🪫 mode hemat data (matikan efek ketik &
   partikel), deteksi bahasa sederhana untuk TTS (id/en).
 - ℹ️ Halaman **Tentang Xen AI** — dibuat oleh Nelzz, Pembuat/Creator.
+
+## Cadangan darurat OVHcloud (22 Des 2026)
+
+- 🛟 Bila Kilo gagal/kena limit, `api/chat.js` otomatis mencoba
+  OVHcloud AI Endpoints tanpa API key dengan membalap tiga model
+  (`gpt-oss-20b`, `Meta-Llama-3_3-70B-Instruct`,
+  `Mistral-Small-3.2-24B-Instruct-2506`), timeout 18 detik, sebelum
+  Pollinations. Pilihan **Xen Darurat** di UI memaksa jalur ini duluan.
+- Limit anonim resmi OVHcloud: 2 request/menit per IP per model
+  (HTTP 429 bila lewat), jadi ini murni cadangan darurat.
+
+## Upgrade FULL 100% (2026-12-22)
+
+- **16 mode**: + 🩺 Tanya Sehat (info umum + disclaimer, bukan pengganti dokter),
+  💰 Bisnis & Uang, 🎵 Lirik & Musik, 📚 Cerita & Dongeng.
+- **Streaming jawaban asli (SSE)** dari Kilo Gateway (`stream:true` di
+  `POST /api/chat`), fallback otomatis ke rantai penyedia biasa/typewriter.
+- **Cadangan darurat**: Kilo → OVHcloud (3 model dibalapkan) → AI Horde
+  (kunci anonim resmi, model dari daftar online) → Pollinations; retry
+  sekali untuk Kilo saat 429/5xx.
+- **Personalisasi**: nama panggilan pengguna, gaya jawaban
+  (singkat/detail/santai/formal), bahasa UI Indonesia/English — dikirim
+  sebagai `name`/`style`/`lang` ke backend dan dipakai juga di fallback browser.
+- **Chat**: bookmark ⭐ per pesan, bagikan per pesan, folder/tag percakapan,
+  pencarian global semua percakapan, mode baca layar penuh, ukuran teks &
+  kecepatan bicara cepat di topbar, wake phrase "Xen" (Chrome/Edge).
+- **Gambar**: gaya stiker/logo/wallpaper HP, variasi gambar terakhir
+  (`/variasi`), unduh dari galeri.
+- **Lainnya**: halaman statistik + pencapaian/streak, ekspor PDF (print),
+  tur onboarding, banner update, pintasan Ctrl+Shift+F / Ctrl+Shift+S /
+  Ctrl+., PWA cache `xen-ai-full100`.
+- Login Pembuat **tidak** dibuat: tanpa backend akun yang aman, menyimpan
+  kata sandi di kode klien tidak aman; pengakuan Pembuat tetap via chat.
