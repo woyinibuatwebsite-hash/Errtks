@@ -1,61 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Xen AI versi anime: cowok rambut pirang acak, mata biru, jaket hitam kerah tinggi">
-  <!-- latar malam + garis kecepatan manga -->
-  <rect width="512" height="512" fill="#0d1322"/>
-  <g stroke="#f2c94c" stroke-width="5" stroke-linecap="round" opacity=".28">
-    <path d="M-10 92 L150 60"/><path d="M-10 150 L110 128"/><path d="M362 52 L522 20"/>
-    <path d="M402 112 L522 92"/><path d="M-10 452 L130 428"/><path d="M392 452 L522 424"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Logo Xen AI biru cerah">
+  <rect width="512" height="512" rx="96" fill="#062a4d"/>
+  <g stroke="#38b6ff" stroke-width="10" stroke-linecap="round" opacity=".55">
+    <path d="M28 108 L168 78"/><path d="M28 158 L128 138"/><path d="M344 74 L484 44"/>
+    <path d="M384 438 L484 412"/><path d="M28 438 L128 416"/>
   </g>
-  <g stroke="#38b6ff" stroke-width="4" stroke-linecap="round" opacity=".3">
-    <path d="M-10 118 L120 94"/><path d="M392 82 L522 58"/><path d="M-10 420 L110 400"/>
-  </g>
-  <circle cx="256" cy="238" r="196" fill="#f7ead0"/>
-  <circle cx="256" cy="238" r="196" fill="none" stroke="#f2c94c" stroke-width="6"/>
-
-  <!-- rambut belakang -->
-  <path fill="#e0a83c" d="M96 300 L64 190 L112 216 L92 110 L152 158 L160 52 L214 122 L256 34 L292 120 L352 48 L356 146 L424 96 L402 196 L452 178 L414 282 L448 300 L392 348 L120 348 L66 322 Z"/>
-
-  <!-- leher + jaket kerah tinggi -->
-  <path fill="#f2c49b" d="M222 356 h68 v62 h-68 Z"/>
-  <path fill="#11151f" d="M96 512 C104 442 150 414 206 402 L206 512 Z M416 512 C408 442 362 414 306 402 L306 512 Z"/>
-  <path fill="#171d2b" d="M178 512 L196 386 L238 424 L256 402 L274 424 L316 386 L334 512 Z"/>
-  <path fill="#0a0e16" d="M196 386 L238 424 L224 512 L186 512 Z M316 386 L274 424 L288 512 L326 512 Z"/>
-  <path stroke="#f2c94c" stroke-width="6" stroke-linecap="round" d="M256 410 L256 512"/>
-  <path stroke="#38b6ff" stroke-width="5" stroke-linecap="round" d="M150 452 L196 436 M362 452 L316 436"/>
-
-  <!-- telinga -->
-  <path fill="#ffd9ae" d="M146 252 c-22-8-34 12-28 34 c5 20 22 32 36 28 Z M366 252 c22-8 34 12 28 34 c-5 20-22 32-36 28 Z"/>
-
-  <!-- wajah -->
-  <path fill="#ffe3c2" d="M148 196 C148 300 186 376 256 404 C326 376 364 300 364 196 C364 128 316 96 256 96 C196 96 148 128 148 196 Z"/>
-  <path fill="#f7cf9f" opacity=".65" d="M364 196 C364 300 326 376 256 404 C300 340 322 268 320 180 C322 130 300 104 268 96 C326 100 364 132 364 196 Z"/>
-
-  <!-- mata biru -->
-  <g>
-    <path fill="#fff" d="M172 262 C186 238 226 238 240 262 C226 282 186 282 172 262 Z"/>
-    <path fill="#fff" d="M272 262 C286 238 326 238 340 262 C326 282 286 282 272 262 Z"/>
-    <circle cx="206" cy="261" r="17" fill="#1593e6"/>
-    <circle cx="306" cy="261" r="17" fill="#1593e6"/>
-    <circle cx="206" cy="261" r="17" fill="none" stroke="#0b5f9e" stroke-width="3"/>
-    <circle cx="306" cy="261" r="17" fill="none" stroke="#0b5f9e" stroke-width="3"/>
-    <circle cx="206" cy="262" r="8" fill="#0a1c33"/>
-    <circle cx="306" cy="262" r="8" fill="#0a1c33"/>
-    <circle cx="200" cy="254" r="5" fill="#fff"/>
-    <circle cx="300" cy="254" r="5" fill="#fff"/>
-    <circle cx="213" cy="269" r="3" fill="#bfe9ff"/>
-    <circle cx="313" cy="269" r="3" fill="#bfe9ff"/>
-    <path fill="none" stroke="#14100c" stroke-width="9" stroke-linecap="round" d="M168 260 C186 234 228 234 244 258 M268 258 C284 234 326 234 344 260"/>
-    <path fill="none" stroke="#c98f2e" stroke-width="7" stroke-linecap="round" d="M176 226 C196 214 222 214 238 224 M274 224 C290 214 316 214 336 226"/>
-  </g>
-
-  <!-- hidung + mulut -->
-  <path fill="none" stroke="#d99a63" stroke-width="5" stroke-linecap="round" d="M258 292 L250 318 C254 324 262 324 266 320"/>
-  <path fill="none" stroke="#8a4b3a" stroke-width="6" stroke-linecap="round" d="M228 352 C244 362 268 362 286 348"/>
-
-  <!-- poni pirang acak -->
-  <path fill="#f7d774" d="M128 238 L104 128 L162 172 L168 72 L220 142 L256 58 L288 140 L344 70 L348 168 L408 120 L384 240 L348 176 L336 262 L306 184 L282 250 L256 172 L228 252 L204 182 L176 264 L164 178 Z"/>
-  <path fill="#fff0b3" d="M168 72 L220 142 L196 150 L176 104 Z M256 58 L288 140 L264 146 L250 96 Z M344 70 L348 168 L326 158 L326 104 Z M128 238 L104 128 L140 156 L142 214 Z"/>
-  <path fill="#e8b84b" d="M204 182 L228 252 L214 258 L192 206 Z M282 250 L306 184 L320 204 L298 262 Z M336 262 L348 176 L366 214 L352 272 Z"/>
-  <g stroke="#d99a2e" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8">
-    <path d="M186 118 L210 164 M268 104 L282 150 M322 116 L330 160 M150 176 L168 214"/>
-  </g>
+  <circle cx="256" cy="256" r="178" fill="#0b3d6e"/>
+  <circle cx="256" cy="256" r="178" fill="none" stroke="#38b6ff" stroke-width="8"/>
+  <path fill="#19a7ff" d="M150 128 L226 226 L150 384 L216 384 L256 326 L296 384 L362 384 L286 226 L362 128 L296 128 L256 186 L216 128 Z"/>
+  <path fill="#bfe9ff" d="M150 128 L216 128 L256 186 L226 226 Z M362 384 L296 384 L256 326 L286 226 Z" opacity=".85"/>
+  <path fill="#f2c94c" d="M392 118 l10 26 26 10 -26 10 -10 26 -10-26 -26-10 26-10 Z M104 330 l7 18 18 7 -18 7 -7 18 -7-18 -18-7 18-7 Z"/>
+  <circle cx="408" cy="330" r="10" fill="#7dd7ff"/>
+  <circle cx="104" cy="196" r="8" fill="#7dd7ff"/>
 </svg>

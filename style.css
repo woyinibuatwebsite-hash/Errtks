@@ -378,3 +378,29 @@ body.light.accent-pink{--grad:#c2436e;--accent:#c2436e;--accent2:#1479c9;--user-
 body.accent-hijau,body.accent-oranye{--grad:#f2c94c;--accent:#f2c94c;--accent2:#38b6ff;--user-bubble:#f2c94c}
 .chat-scroll.wall-aurora{background:repeating-linear-gradient(115deg,transparent 0 34px,color-mix(in srgb,var(--accent) 9%,transparent) 34px 36px)}
 @media(max-width:640px){.hero-avatar{width:170px}.logo-avatar{width:44px;height:44px;flex-basis:44px}}
+
+/* ===== Revisi arahan Xin: dominan biru cerah, tanpa gambar orang ===== */
+:root{
+--bg:#07182e;--bg2:#0a2140;--card:#0e2a4f;--card2:#12335e;--side:#061426;
+--text:#eef7ff;--muted:#a8c8e8;--line:#1e4a7a;
+--grad:#19a7ff;--accent:#19a7ff;--accent2:#7dd7ff;--user-bubble:#19a7ff;--ink:#04263f;--eye:#f2c94c;
+}
+body.light{
+--bg:#eef7ff;--bg2:#dcefff;--card:#ffffff;--card2:#e6f4ff;--side:#d6ecff;
+--text:#0a2540;--muted:#3f6488;--line:#a9d4f5;--accent:#0077cc;--grad:#0077cc;--accent2:#b8860b;--user-bubble:#bfe9ff;--eye:#b8860b;
+}
+.btn-new,.conv-btn-new,.send-btn{box-shadow:4px 4px 0 #38b6ff}
+body.light .btn-new,body.light .conv-btn-new,body.light .send-btn{color:#fff;box-shadow:4px 4px 0 #0a2540}
+.logo-avatar{border-color:#38b6ff;box-shadow:3px 3px 0 #f2c94c}
+.hero-avatar{border-color:#38b6ff;box-shadow:9px 9px 0 #f2c94c}
+.hero h1 .grad{text-shadow:4px 4px 0 #f2c94c}
+.hero .badge{border-color:#38b6ff;color:#7dd7ff}
+body.light .hero .badge{color:#0077cc}
+.avatar{border-color:#38b6ff}
+.row.ai .bubble{border-left-color:#38b6ff}
+.row.user .bubble{color:#04263f}
+body.light .row.user .bubble{color:#063a5e}
+.status-dot.online i{background:#38b6ff!important}
+.top-overflow{box-shadow:6px 6px 0 #38b6ff}
+body.accent-biru{--grad:#0057b8;--accent:#4da3ff;--accent2:#f2c94c;--user-bubble:#4da3ff}
+body.light.accent-biru{--grad:#0057b8;--accent:#0057b8;--accent2:#b8860b;--user-bubble:#cfeaff}

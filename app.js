@@ -110,7 +110,7 @@ if (!c.messages.length) {
 var hero = document.createElement("div");
 hero.className = "hero";
 hero.innerHTML =
-'<div class="hero-art"><img class="hero-avatar" src="/avatar.svg" alt="Xen AI versi anime: cowok rambut pirang, mata biru, jaket hitam" width="220" height="220"></div><span class="badge">Anime Edition — bisa diajak ngomong</span>' +
+'<div class="hero-art"><img class="hero-avatar" src="/avatar.svg" alt="Logo Xen AI biru cerah" width="220" height="220"></div><span class="badge">Anime Edition — bisa diajak ngomong</span>' +
 '<h1>Halo, aku <span class="grad">Xen AI</span></h1>' +
 '<p>Yo! Tanya apa saja, minta dibuatkan gambar, atau tap tombol mikrofon dan ngomong langsung. Aku jawab pakai suara juga kalau toggle suara menyala.</p>';
 var chips = document.createElement("div");
