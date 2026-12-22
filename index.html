@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Xen AI — Asisten AI Serba Bisa</title>
-<meta name="description" content="Xen AI: chat AI sungguhan berbahasa Indonesia, bisa diajak ngomong pakai suara, buat gambar, bantu coding, menulis, dan belajar.">
+<meta name="description" content="Xen AI Premium: 16 mode AI berbahasa Indonesia, streaming, suara, gambar, coding, bisnis, cerita, dan Toxic. Dibuat oleh Nelzz.">
+<link rel="preconnect" href="https://api.kilo.ai">
+<link rel="dns-prefetch" href="https://image.pollinations.ai">
 <meta name="theme-color" content="#070812">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Xen AI — Asisten AI Serba Bisa">
@@ -235,13 +237,62 @@ body.reading-full .chat-inner{max-width:760px;font-size:1.08em}
 .global-hit small{color:var(--muted);display:block;margin-top:3px}
 @media print{.sidebar,.topbar,.composer-wrap,.msg-actions,.reactions,.followups,.update-banner{display:none!important}body{overflow:visible;background:#fff;color:#111}.chat-scroll{overflow:visible}.bubble{box-shadow:none;border:1px solid #ccc;background:#fff!important;color:#111!important}}
 
+
+/* ===== PREMIUM 100% ===== */
+:root{--radius:20px;--shadow:0 24px 60px rgba(0,0,0,.38);--glass:color-mix(in srgb,var(--card) 72%,transparent)}
+body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.glow{background:radial-gradient(820px 480px at 12% -8%,rgba(124,92,255,.38),transparent 62%),radial-gradient(760px 460px at 92% 6%,rgba(0,212,255,.24),transparent 62%),radial-gradient(680px 560px at 50% 112%,rgba(255,92,168,.20),transparent 62%);animation:glowShift 14s ease-in-out infinite alternate}
+@keyframes glowShift{from{filter:hue-rotate(0deg);transform:scale(1)}to{filter:hue-rotate(18deg);transform:scale(1.04)}}
+.sidebar{background:linear-gradient(180deg,color-mix(in srgb,var(--side) 88%,transparent),var(--side));backdrop-filter:blur(18px);border-right:1px solid var(--line)}
+.logo{font-size:1.7rem;letter-spacing:-.02em}
+.logo span{background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradMove 5s linear infinite}
+@keyframes gradMove{to{background-position:200% 0}}
+.creator-badge{background:linear-gradient(135deg,rgba(255,196,0,.20),rgba(255,92,168,.14));border-color:rgba(255,196,0,.45);box-shadow:0 6px 20px rgba(255,196,0,.15)}
+.btn-new,.conv-btn-new,.send-btn{background:var(--grad);background-size:180% 100%;box-shadow:0 12px 32px rgba(124,92,255,.42);transition:transform .18s ease,box-shadow .18s ease,background-position .4s ease}
+.btn-new:hover,.conv-btn-new:hover,.send-btn:hover{transform:translateY(-2px);background-position:90% 0;box-shadow:0 18px 42px rgba(124,92,255,.52)}
+.btn-new:active,.send-btn:active{transform:translateY(0) scale(.98)}
+.topbar{background:color-mix(in srgb,var(--bg2) 68%,transparent);backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 10px 34px rgba(0,0,0,.18)}
+.icon-btn,.topbar select,.search-box,.clock-chip{background:var(--glass);backdrop-filter:blur(12px);border-radius:14px;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.icon-btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(0,0,0,.22)}
+.conv{border-radius:16px;transition:background .16s ease,transform .16s ease,border-color .16s ease}
+.conv:hover{transform:translateX(3px)}
+.conv.active{box-shadow:inset 3px 0 0 var(--accent),0 10px 26px rgba(0,0,0,.20)}
+.hero{padding:44px 12px 10px;animation:heroIn .7s cubic-bezier(.2,.9,.25,1) both}
+@keyframes heroIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
+.hero h1{font-size:clamp(2.4rem,7vw,3.9rem);letter-spacing:-.035em}
+.hero h1 .grad{background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradMove 6s linear infinite}
+.hero .orb{width:96px;height:96px;border-radius:32px;font-size:3rem;box-shadow:0 26px 64px rgba(124,92,255,.55),inset 0 1px 0 rgba(255,255,255,.45)}
+.hero .badge{backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.chip{background:var(--glass);backdrop-filter:blur(12px);padding:11px 18px;box-shadow:0 8px 22px rgba(0,0,0,.16)}
+.chip:hover{transform:translateY(-2px);color:var(--text);box-shadow:0 14px 30px rgba(124,92,255,.28)}
+.row{animation:rise .45s cubic-bezier(.2,.9,.25,1) both}
+.avatar{width:38px;height:38px;flex-basis:38px;border-radius:14px;box-shadow:0 10px 24px rgba(124,92,255,.35)}
+.bubble{padding:14px 18px;border-radius:22px;line-height:1.65;box-shadow:0 14px 36px rgba(0,0,0,.20)}
+.row.ai .bubble{background:linear-gradient(160deg,color-mix(in srgb,var(--card2) 92%,white 4%),var(--card2));border-bottom-left-radius:8px}
+.row.user .bubble{background:linear-gradient(135deg,#7c5cff,#4a7dff 60%,#00a8ff);border-bottom-right-radius:8px;box-shadow:0 16px 38px rgba(74,125,255,.38)}
+.bubble pre{border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.bubble img.gen{border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.34)}
+.composer{background:var(--glass);backdrop-filter:blur(22px) saturate(1.35);border-radius:26px;box-shadow:var(--shadow);transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.composer:focus-within{border-color:var(--accent);box-shadow:0 26px 64px rgba(124,92,255,.30);transform:translateY(-1px)}
+.mic-btn,.attach-btn{transition:transform .16s ease,box-shadow .16s ease}
+.mic-btn:hover{transform:scale(1.07);box-shadow:0 12px 28px rgba(0,0,0,.26)}
+.modal-card{border-radius:26px;box-shadow:var(--shadow);backdrop-filter:blur(20px)}
+body.light{--glass:rgba(255,255,255,.72)}
+body.light .bubble{box-shadow:0 14px 34px rgba(50,55,120,.14)}
+body.light .composer{box-shadow:0 22px 54px rgba(50,55,120,.20)}
+body.light .topbar{box-shadow:0 10px 30px rgba(50,55,120,.10)}
+#btnScrollBottom{position:fixed;right:18px;bottom:118px;z-index:25;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);color:var(--text);font-size:1.15rem;box-shadow:0 16px 38px rgba(0,0,0,.32);opacity:0;pointer-events:none;transform:translateY(10px);transition:all .25s ease}
+#btnScrollBottom.show{opacity:1;pointer-events:auto;transform:none}
+#charCount{color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.hero{padding-top:28px}.bubble{padding:12px 15px;border-radius:19px}.composer{border-radius:22px}#btnScrollBottom{bottom:132px;right:12px}}
+@media(prefers-reduced-motion:reduce){.glow,.hero .orb,.logo span,.hero h1 .grad{animation:none!important}.row,.hero{animation:none!important}}
 </style>
 </head>
 <body>
 <div class="glow"></div><canvas id="particles" aria-hidden="true"></canvas>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-<div class="logo">Xen<span>AI</span><small>Chat AI • Suara • Gambar</small></div>
+<div class="logo">Xen<span>AI</span><small>✨ Premium • 16 Mode • Streaming</small></div>
 <div class="creator-badge" title="Pembuat / Creator Xen AI">👑 Pembuat: Nelzz</div>
 <button class="btn-new" id="btnNew">＋ Bikin Percakapan</button>
 <input class="search-box" id="searchBox" type="search" placeholder="🔎 Cari riwayat chat…">
@@ -309,7 +360,7 @@ body.reading-full .chat-inner{max-width:760px;font-size:1.08em}
 <button class="icon-btn" id="btnTheme" title="Tema gelap/terang">🌙</button>
 </div>
 
-<div class="update-banner" id="updateBanner"><span>🚀 Xen AI FULL 100% — 16 mode baru, streaming jawaban asli, bookmark, statistik &amp; banyak lagi!</span><button id="btnCloseBanner">Oke!</button></div>
+<div class="update-banner" id="updateBanner"><span>👑 Xen AI PREMIUM 100% — tampilan mewah, 16 mode, streaming asli, cadangan OVH + AI Horde yang sudah terbukti jalan!</span><button id="btnCloseBanner">Oke!</button></div>
 <div class="panel" id="settingsPanel">
 <div class="panel-inner">
 <strong style="color:var(--text)">⚙️ Pengaturan</strong>
@@ -1748,10 +1799,10 @@ applyLang();
 var streamChk=document.getElementById("streamChk"); streamChk.checked=prefs.streaming!==false;
 streamChk.onchange=function(){ prefs.streaming=streamChk.checked; savePrefs(); };
 /* banner update */
-if(!localStorage.getItem("xenai_seen_full100")) document.getElementById("updateBanner").classList.add("show");
+if(!localStorage.getItem("xenai_seen_premium100")) document.getElementById("updateBanner").classList.add("show");
 document.getElementById("btnCloseBanner").onclick=function(){
 document.getElementById("updateBanner").classList.remove("show");
-localStorage.setItem("xenai_seen_full100","1");
+localStorage.setItem("xenai_seen_premium100","1");
 };
 /* ukuran teks & kecepatan bicara cepat */
 var FONT_STEPS=["0.9rem","0.98rem","1.1rem","1.22rem"];
@@ -1911,6 +1962,40 @@ renderVoiceBtn();
 if (!conversations.length) newConv();
 else { ensureConv(); renderSidebar(); renderChat(); }
 autoGrow();
+})();
+</script>
+<script>
+/* ===== Premium extras: draft, counter, scroll, sapaan, salin cepat ===== */
+(function(){
+var input=document.getElementById("input"),scroll=document.getElementById("chatScroll");
+if(input){
+var cc=document.createElement("span");cc.id="charCount";cc.title="Jumlah karakter";
+var hint=document.getElementById("micHint");if(hint&&hint.parentNode)hint.parentNode.insertBefore(cc,hint.nextSibling);
+var draft=localStorage.getItem("xenai_draft_v1")||"";
+if(draft&&!input.value){input.value=draft;input.dispatchEvent(new Event("input",{bubbles:true}));}
+function upd(){cc.textContent=input.value.length?input.value.length+"/4000":"";localStorage.setItem("xenai_draft_v1",input.value);}
+input.addEventListener("input",upd);upd();
+var send=document.getElementById("btnSend");
+if(send)send.addEventListener("click",function(){setTimeout(function(){if(!input.value)localStorage.removeItem("xenai_draft_v1");upd();},80);});
+}
+var btn=document.createElement("button");btn.id="btnScrollBottom";btn.type="button";btn.textContent="↓";btn.title="Ke pesan terbaru";btn.setAttribute("aria-label","Ke pesan terbaru");
+document.body.appendChild(btn);
+if(scroll){
+scroll.addEventListener("scroll",function(){btn.classList.toggle("show",scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight>420);},{passive:true});
+btn.addEventListener("click",function(){scroll.scrollTo({top:scroll.scrollHeight,behavior:"smooth"});});
+}
+document.addEventListener("dblclick",function(e){
+var b=e.target.closest?e.target.closest(".bubble"):null;if(!b)return;
+var t=b.innerText.trim();if(t&&navigator.clipboard)navigator.clipboard.writeText(t).then(function(){
+var st=document.getElementById("statusLine");if(st){var old=st.textContent;st.textContent="📋 Pesan disalin (klik dua kali).";setTimeout(function(){st.textContent=old;},1600);}
+}).catch(function(){});
+});
+function greet(){
+var badge=document.querySelector(".hero .badge");if(!badge||badge.dataset.premium)return;badge.dataset.premium="1";
+var h=new Date().getHours(),g=h<4?"Selamat malam":h<11?"Selamat pagi":h<15?"Selamat siang":h<19?"Selamat sore":"Selamat malam";
+badge.textContent="👑 "+g+" — Xen AI Premium siap, 16 mode + streaming";
+}
+new MutationObserver(greet).observe(document.getElementById("chatInner")||document.body,{childList:true,subtree:true});greet();
 })();
 </script>
 </body>
