@@ -1,6 +1,6 @@
 // Xen AI service worker — cache shell agar bisa dibuka offline.
 const CACHE = "xen-ai-topbar-ringkas";
-const SHELL = ["/", "/index.html", "/manifest.json", "/icon.svg", "/404.html"];
+const SHELL = ["/", "/index.html", "/style.css", "/app.js", "/manifest.json", "/icon.svg", "/404.html"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
