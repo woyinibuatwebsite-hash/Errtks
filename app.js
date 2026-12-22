@@ -1220,6 +1220,7 @@ document.getElementById("btnAbout").onclick=function(){ openModal("aboutModal");
 
 /* aksen, wallpaper, partikel, hemat data, suara notifikasi */
 function applyAccent(){
+if(prefs.accent==="hijau"||prefs.accent==="oranye"){prefs.accent="";savePrefs();}
 document.body.className=document.body.className.replace(/\baccent-\w+/g,"").trim();
 if(prefs.accent) document.body.classList.add("accent-"+prefs.accent);
 if(prefs.theme==="light") document.body.classList.add("light");
@@ -1327,10 +1328,10 @@ applyLang();
 var streamChk=document.getElementById("streamChk"); streamChk.checked=prefs.streaming!==false;
 streamChk.onchange=function(){ prefs.streaming=streamChk.checked; savePrefs(); };
 /* banner update */
-if(!localStorage.getItem("xenai_seen_premium100")) document.getElementById("updateBanner").classList.add("show");
+if(!localStorage.getItem("xenai_seen_tembaga")) document.getElementById("updateBanner").classList.add("show");
 document.getElementById("btnCloseBanner").onclick=function(){
 document.getElementById("updateBanner").classList.remove("show");
-localStorage.setItem("xenai_seen_premium100","1");
+localStorage.setItem("xenai_seen_tembaga","1");
 };
 /* ukuran teks & kecepatan bicara cepat */
 var FONT_STEPS=["0.9rem","0.98rem","1.1rem","1.22rem"];
