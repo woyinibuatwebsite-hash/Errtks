@@ -238,61 +238,85 @@ body.reading-full .chat-inner{max-width:760px;font-size:1.08em}
 @media print{.sidebar,.topbar,.composer-wrap,.msg-actions,.reactions,.followups,.update-banner{display:none!important}body{overflow:visible;background:#fff;color:#111}.chat-scroll{overflow:visible}.bubble{box-shadow:none;border:1px solid #ccc;background:#fff!important;color:#111!important}}
 
 
-/* ===== PREMIUM 100% ===== */
-:root{--radius:20px;--shadow:0 24px 60px rgba(0,0,0,.38);--glass:color-mix(in srgb,var(--card) 72%,transparent)}
-body{font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;letter-spacing:.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-.glow{background:radial-gradient(820px 480px at 12% -8%,rgba(124,92,255,.38),transparent 62%),radial-gradient(760px 460px at 92% 6%,rgba(0,212,255,.24),transparent 62%),radial-gradient(680px 560px at 50% 112%,rgba(255,92,168,.20),transparent 62%);animation:glowShift 14s ease-in-out infinite alternate}
-@keyframes glowShift{from{filter:hue-rotate(0deg);transform:scale(1)}to{filter:hue-rotate(18deg);transform:scale(1.04)}}
-.sidebar{background:linear-gradient(180deg,color-mix(in srgb,var(--side) 88%,transparent),var(--side));backdrop-filter:blur(18px);border-right:1px solid var(--line)}
-.logo{font-size:1.7rem;letter-spacing:-.02em}
-.logo span{background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradMove 5s linear infinite}
-@keyframes gradMove{to{background-position:200% 0}}
-.creator-badge{background:linear-gradient(135deg,rgba(255,196,0,.20),rgba(255,92,168,.14));border-color:rgba(255,196,0,.45);box-shadow:0 6px 20px rgba(255,196,0,.15)}
-.btn-new,.conv-btn-new,.send-btn{background:var(--grad);background-size:180% 100%;box-shadow:0 12px 32px rgba(124,92,255,.42);transition:transform .18s ease,box-shadow .18s ease,background-position .4s ease}
-.btn-new:hover,.conv-btn-new:hover,.send-btn:hover{transform:translateY(-2px);background-position:90% 0;box-shadow:0 18px 42px rgba(124,92,255,.52)}
-.btn-new:active,.send-btn:active{transform:translateY(0) scale(.98)}
-.topbar{background:color-mix(in srgb,var(--bg2) 68%,transparent);backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 10px 34px rgba(0,0,0,.18)}
-.icon-btn,.topbar select,.search-box,.clock-chip{background:var(--glass);backdrop-filter:blur(12px);border-radius:14px;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
-.icon-btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(0,0,0,.22)}
-.conv{border-radius:16px;transition:background .16s ease,transform .16s ease,border-color .16s ease}
-.conv:hover{transform:translateX(3px)}
-.conv.active{box-shadow:inset 3px 0 0 var(--accent),0 10px 26px rgba(0,0,0,.20)}
-.hero{padding:44px 12px 10px;animation:heroIn .7s cubic-bezier(.2,.9,.25,1) both}
-@keyframes heroIn{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
-.hero h1{font-size:clamp(2.4rem,7vw,3.9rem);letter-spacing:-.035em}
-.hero h1 .grad{background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gradMove 6s linear infinite}
-.hero .orb{width:96px;height:96px;border-radius:32px;font-size:3rem;box-shadow:0 26px 64px rgba(124,92,255,.55),inset 0 1px 0 rgba(255,255,255,.45)}
-.hero .badge{backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.18)}
-.chip{background:var(--glass);backdrop-filter:blur(12px);padding:11px 18px;box-shadow:0 8px 22px rgba(0,0,0,.16)}
-.chip:hover{transform:translateY(-2px);color:var(--text);box-shadow:0 14px 30px rgba(124,92,255,.28)}
-.row{animation:rise .45s cubic-bezier(.2,.9,.25,1) both}
-.avatar{width:38px;height:38px;flex-basis:38px;border-radius:14px;box-shadow:0 10px 24px rgba(124,92,255,.35)}
-.bubble{padding:14px 18px;border-radius:22px;line-height:1.65;box-shadow:0 14px 36px rgba(0,0,0,.20)}
-.row.ai .bubble{background:linear-gradient(160deg,color-mix(in srgb,var(--card2) 92%,white 4%),var(--card2));border-bottom-left-radius:8px}
-.row.user .bubble{background:linear-gradient(135deg,#7c5cff,#4a7dff 60%,#00a8ff);border-bottom-right-radius:8px;box-shadow:0 16px 38px rgba(74,125,255,.38)}
-.bubble pre{border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
-.bubble img.gen{border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.34)}
-.composer{background:var(--glass);backdrop-filter:blur(22px) saturate(1.35);border-radius:26px;box-shadow:var(--shadow);transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
-.composer:focus-within{border-color:var(--accent);box-shadow:0 26px 64px rgba(124,92,255,.30);transform:translateY(-1px)}
-.mic-btn,.attach-btn{transition:transform .16s ease,box-shadow .16s ease}
-.mic-btn:hover{transform:scale(1.07);box-shadow:0 12px 28px rgba(0,0,0,.26)}
-.modal-card{border-radius:26px;box-shadow:var(--shadow);backdrop-filter:blur(20px)}
-body.light{--glass:rgba(255,255,255,.72)}
-body.light .bubble{box-shadow:0 14px 34px rgba(50,55,120,.14)}
-body.light .composer{box-shadow:0 22px 54px rgba(50,55,120,.20)}
-body.light .topbar{box-shadow:0 10px 30px rgba(50,55,120,.10)}
-#btnScrollBottom{position:fixed;right:18px;bottom:118px;z-index:25;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);color:var(--text);font-size:1.15rem;box-shadow:0 16px 38px rgba(0,0,0,.32);opacity:0;pointer-events:none;transform:translateY(10px);transition:all .25s ease}
+/* ===== XEN IDENTITY — dirancang, bukan template AI ===== */
+:root{
+--bg:#0e0f0c;--bg2:#141611;--card:#191b16;--card2:#1e201b;--side:#11130f;
+--text:#f2efe4;--muted:#a8a795;--line:#2c2f27;
+--grad:#c8f04b;--accent:#c8f04b;--accent2:#ff6b35;--danger:#ff5c48;
+--user-bubble:#c8f04b;--ink:#14160f;--cream:#f2efe4;
+}
+body.light{
+--bg:#f3f0e6;--bg2:#ebe7d8;--card:#fffdf4;--card2:#f7f3e6;--side:#ece8da;
+--text:#191b14;--muted:#626452;--line:#d8d2bf;--accent:#567a00;--grad:#567a00;--user-bubble:#d9f99d;
+}
+body{font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;letter-spacing:0;-webkit-font-smoothing:antialiased}
+.glow,#particles{display:none!important}
+.sidebar{background:var(--side);border-right:1px solid var(--line)}
+.logo{font-size:1.9rem;font-weight:900;letter-spacing:-.04em;text-transform:uppercase}
+.logo span{background:none;color:var(--accent);-webkit-text-fill-color:var(--accent)}
+.logo small{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;margin-top:3px}
+.creator-badge{background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:4px;font-family:ui-monospace,Menlo,monospace;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;box-shadow:none}
+.btn-new,.conv-btn-new,.send-btn{background:var(--accent);color:var(--ink);border-radius:8px;box-shadow:4px 4px 0 rgba(0,0,0,.55);font-weight:900;letter-spacing:.01em;transition:transform .14s ease,box-shadow .14s ease}
+body.light .btn-new,body.light .conv-btn-new,body.light .send-btn{color:#fff;box-shadow:4px 4px 0 #191b14}
+.btn-new:hover,.conv-btn-new:hover,.send-btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 rgba(0,0,0,.55);filter:none}
+.btn-new:active,.send-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.55)}
+.conv-btn-del{border-radius:8px;color:var(--danger);border-color:var(--danger)}
+.topbar{background:var(--bg);backdrop-filter:none;border-bottom:1px solid var(--line);box-shadow:none}
+.icon-btn,.topbar select,.search-box,.clock-chip{background:var(--card);backdrop-filter:none;border:1px solid var(--line);border-radius:8px;box-shadow:none;font-weight:700}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);transform:none}
+.icon-btn.on{background:var(--accent);color:var(--ink)}
+body.light .icon-btn.on{color:#fff}
+.clock-chip{font-family:ui-monospace,Menlo,monospace;font-weight:600}
+.conv{border-radius:8px}
+.conv:hover{background:var(--card2);transform:none}
+.conv.active{background:var(--card2);border-color:var(--line);box-shadow:inset 3px 0 0 var(--accent)}
+.side-actions button{border-radius:8px!important}
+.hero{padding:52px 12px 14px;text-align:left;max-width:680px;margin:0 auto;width:100%}
+.hero .orb{width:64px;height:64px;margin:0 0 22px;border-radius:6px;background:var(--accent);color:var(--ink);font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:2.4rem;box-shadow:6px 6px 0 rgba(0,0,0,.55);animation:none;transform:rotate(-3deg)}
+body.light .hero .orb{color:#fff;box-shadow:6px 6px 0 #191b14}
+.hero .badge{display:inline-block;background:transparent;border:1px solid var(--line);border-radius:4px;padding:5px 10px;font-family:ui-monospace,Menlo,monospace;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);box-shadow:none}
+.hero h1{font-size:clamp(2.6rem,7vw,4.4rem);line-height:.98;letter-spacing:-.045em;font-weight:900;margin:18px 0 14px;text-align:left}
+.hero h1 .grad{background:none;color:var(--accent);-webkit-text-fill-color:var(--accent);font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;letter-spacing:-.02em}
+.hero p{margin:0;text-align:left;font-size:1.05rem;max-width:520px}
+.chips{justify-content:flex-start;padding:20px 0 4px;gap:8px}
+.chip{background:transparent;border:1px solid var(--line);border-radius:6px;padding:9px 14px;font-size:.86rem;font-weight:700;box-shadow:none;backdrop-filter:none}
+.chip:hover{border-color:var(--accent);color:var(--accent);transform:none;box-shadow:none}
+.row{animation:rise .3s ease both}
+.avatar{width:36px;height:36px;flex-basis:36px;border-radius:6px;background:var(--accent);color:var(--ink);font-family:Georgia,serif;font-style:italic;font-weight:900;box-shadow:none}
+body.light .avatar{color:#fff}
+.row.user .avatar{background:var(--card2);color:var(--muted);font-family:inherit;font-style:normal}
+.bubble{padding:13px 17px;border-radius:10px;line-height:1.65;box-shadow:none}
+.row.ai .bubble{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:3px}
+.row.user .bubble{background:var(--user-bubble);color:var(--ink);border-bottom-right-radius:3px;box-shadow:none;font-weight:550}
+body.light .row.user .bubble{color:#243300}
+.bubble .who{font-family:ui-monospace,Menlo,monospace;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase}
+.bubble pre{border-radius:8px;background:#0a0b08}
+body.light .bubble pre{background:#191b14}
+.bubble img.gen{border-radius:8px;box-shadow:6px 6px 0 rgba(0,0,0,.45)}
+.composer{background:var(--card);backdrop-filter:none;border:1.5px solid var(--line);border-radius:12px;box-shadow:6px 6px 0 rgba(0,0,0,.45)}
+body.light .composer{box-shadow:6px 6px 0 #d8d2bf}
+.composer:focus-within{border-color:var(--accent);box-shadow:6px 6px 0 rgba(0,0,0,.45);transform:none}
+.mic-btn{border-radius:8px}
+.mic-btn:hover{transform:none;box-shadow:none;border-color:var(--accent)}
+.modal-card{border-radius:14px;background:var(--card);box-shadow:8px 8px 0 rgba(0,0,0,.5);backdrop-filter:none}
+.modal-card h2{letter-spacing:-.02em}
+.typing i{background:var(--accent);border-radius:2px}
+.status-dot i{background:var(--accent)!important}
+#btnScrollBottom{position:fixed;right:18px;bottom:118px;z-index:25;width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:1.1rem;box-shadow:4px 4px 0 rgba(0,0,0,.5);opacity:0;pointer-events:none;transform:translateY(8px);transition:all .22s ease}
 #btnScrollBottom.show{opacity:1;pointer-events:auto;transform:none}
-#charCount{color:var(--muted);font-size:.78rem;font-variant-numeric:tabular-nums}
-@media(max-width:640px){.hero{padding-top:28px}.bubble{padding:12px 15px;border-radius:19px}.composer{border-radius:22px}#btnScrollBottom{bottom:132px;right:12px}}
-@media(prefers-reduced-motion:reduce){.glow,.hero .orb,.logo span,.hero h1 .grad{animation:none!important}.row,.hero{animation:none!important}}
+#charCount{color:var(--muted);font-size:.76rem;font-family:ui-monospace,Menlo,monospace}
+.update-banner{background:var(--accent);color:var(--ink);border-radius:8px;font-weight:800}
+body.light .update-banner{color:#fff}
+@media(max-width:640px){.hero{padding-top:34px}.hero h1{font-size:2.7rem}.bubble{padding:11px 14px}#btnScrollBottom{bottom:132px;right:12px}}
+@media(prefers-reduced-motion:reduce){.row{animation:none!important}}
+
 </style>
 </head>
 <body>
 <div class="glow"></div><canvas id="particles" aria-hidden="true"></canvas>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-<div class="logo">Xen<span>AI</span><small>✨ Premium • 16 Mode • Streaming</small></div>
+<div class="logo">Xen<span>AI</span><small>16 Mode — Streaming — Suara</small></div>
 <div class="creator-badge" title="Pembuat / Creator Xen AI">👑 Pembuat: Nelzz</div>
 <button class="btn-new" id="btnNew">＋ Bikin Percakapan</button>
 <input class="search-box" id="searchBox" type="search" placeholder="🔎 Cari riwayat chat…">
@@ -360,7 +384,7 @@ body.light .topbar{box-shadow:0 10px 30px rgba(50,55,120,.10)}
 <button class="icon-btn" id="btnTheme" title="Tema gelap/terang">🌙</button>
 </div>
 
-<div class="update-banner" id="updateBanner"><span>👑 Xen AI PREMIUM 100% — tampilan mewah, 16 mode, streaming asli, cadangan OVH + AI Horde yang sudah terbukti jalan!</span><button id="btnCloseBanner">Oke!</button></div>
+<div class="update-banner" id="updateBanner"><span>Xen AI — identitas baru, 16 mode, streaming asli, cadangan OVH + AI Horde terbukti jalan.</span><button id="btnCloseBanner">Oke!</button></div>
 <div class="panel" id="settingsPanel">
 <div class="panel-inner">
 <strong style="color:var(--text)">⚙️ Pengaturan</strong>
@@ -1987,15 +2011,26 @@ btn.addEventListener("click",function(){scroll.scrollTo({top:scroll.scrollHeight
 document.addEventListener("dblclick",function(e){
 var b=e.target.closest?e.target.closest(".bubble"):null;if(!b)return;
 var t=b.innerText.trim();if(t&&navigator.clipboard)navigator.clipboard.writeText(t).then(function(){
-var st=document.getElementById("statusLine");if(st){var old=st.textContent;st.textContent="📋 Pesan disalin (klik dua kali).";setTimeout(function(){st.textContent=old;},1600);}
+var st=document.getElementById("statusLine");if(st){var old=st.textContent;st.textContent="Pesan disalin.";setTimeout(function(){st.textContent=old;},1600);}
 }).catch(function(){});
 });
 function greet(){
 var badge=document.querySelector(".hero .badge");if(!badge||badge.dataset.premium)return;badge.dataset.premium="1";
 var h=new Date().getHours(),g=h<4?"Selamat malam":h<11?"Selamat pagi":h<15?"Selamat siang":h<19?"Selamat sore":"Selamat malam";
-badge.textContent="👑 "+g+" — Xen AI Premium siap, 16 mode + streaming";
+badge.textContent=g+" — 16 mode, streaming, siap dipakai";
 }
 new MutationObserver(greet).observe(document.getElementById("chatInner")||document.body,{childList:true,subtree:true});greet();
+})();
+</script>
+
+<script>
+/* UI bersih: buang emoji dari tombol & pilihan utama */
+(function(){
+function clean(t){return t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B50}\u{203C}\u{2049}]/gu,"").replace(/\s{2,}/g," ").trim();}
+document.querySelectorAll(".topbar button,.sidebar button,.composer-bar button,.update-banner button").forEach(function(b){
+var t=clean(b.textContent);if(t)b.textContent=t;});
+document.querySelectorAll("select option").forEach(function(o){o.textContent=clean(o.textContent);});
+var logo=document.querySelector(".logo");if(logo)logo.firstChild.textContent="XEN";
 })();
 </script>
 </body>
