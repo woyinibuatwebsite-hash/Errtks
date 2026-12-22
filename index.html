@@ -310,6 +310,28 @@ body.light .update-banner{color:#fff}
 @media(max-width:640px){.hero{padding-top:34px}.hero h1{font-size:2.7rem}.bubble{padding:11px 14px}#btnScrollBottom{bottom:132px;right:12px}}
 @media(prefers-reduced-motion:reduce){.row{animation:none!important}}
 
+
+/* ===== Topbar ringkas: kontrol sekunder di menu overflow ===== */
+.topbar{position:relative;flex-wrap:nowrap;gap:8px;padding:10px 14px;z-index:40}
+.topbar #modeSel{flex:0 1 190px;min-width:0}
+.topbar .status-dot{flex:0 0 auto;white-space:nowrap}
+.btn-overflow{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:8px;padding:8px 13px;font-size:.95rem;font-weight:900;cursor:pointer}
+.btn-overflow:hover,.btn-overflow[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.top-overflow{position:absolute;top:calc(100% + 8px);right:12px;width:min(300px,calc(100vw - 24px));max-height:calc(100dvh - 90px);overflow-y:auto;background:var(--card);border:1.5px solid var(--line);border-radius:12px;box-shadow:6px 6px 0 rgba(0,0,0,.5);padding:12px;display:none;flex-direction:column;gap:8px;z-index:60}
+body.light .top-overflow{box-shadow:6px 6px 0 #d8d2bf}
+.top-overflow.open{display:flex}
+.top-overflow .overflow-title{font-family:ui-monospace,Menlo,monospace;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:2px 2px 4px}
+.top-overflow .icon-btn,.top-overflow select{width:100%;max-width:none;text-align:left;padding:10px 12px}
+.top-overflow .clock-chip{display:block;text-align:left;padding:10px 12px}
+.top-overflow .overflow-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:640px){
+.topbar{gap:6px;padding:9px 10px}
+.topbar .conv-btn{padding:8px 9px;font-size:.82rem}
+.topbar #btnNewTop .btn-label-full{display:none}
+.topbar #btnDeleteTop .btn-label-full{display:none}
+.topbar #modeSel{flex:1 1 auto;max-width:none;padding:8px 6px;font-size:.88rem}
+.btn-overflow{padding:8px 10px}
+}
 </style>
 </head>
 <body>
@@ -343,8 +365,8 @@ body.light .update-banner{color:#fff}
 <main class="main">
 <div class="topbar">
 <button class="icon-btn menu-btn" id="btnMenu" aria-label="Buka menu">☰</button>
-<button class="conv-btn conv-btn-new" id="btnNewTop" title="Bikin percakapan baru">＋ Bikin Percakapan</button>
-<button class="conv-btn conv-btn-del" id="btnDeleteTop" title="Hapus percakapan yang sedang aktif">🗑 Hapus Percakapan</button>
+<button class="conv-btn conv-btn-new" id="btnNewTop" title="Bikin percakapan baru">＋ Bikin<span class="btn-label-full"> Percakapan</span></button>
+<button class="conv-btn conv-btn-del" id="btnDeleteTop" title="Hapus percakapan yang sedang aktif" aria-label="Hapus percakapan">🗑<span class="btn-label-full"> Hapus Percakapan</span></button>
 <select id="modeSel" aria-label="Mode Xen AI" title="Mode / persona">
 <option value="umum">💬 Umum</option>
 <option value="coding">💻 Coding</option>
@@ -363,6 +385,11 @@ body.light .update-banner{color:#fff}
 <option value="cerita">📚 Cerita &amp; Dongeng</option>
 <option value="toxic">🔥 Toxic</option>
 </select>
+<span class="status-dot" id="statusDot" title="Status server Xen AI"><i></i><span>Mengecek…</span></span>
+<div class="spacer"></div>
+<button class="btn-overflow" id="btnOverflow" aria-haspopup="true" aria-expanded="false" aria-controls="topOverflow" title="Menu lainnya">⋯ Menu</button>
+<div class="top-overflow" id="topOverflow" role="menu" aria-label="Menu lainnya">
+<div class="overflow-title">Model &amp; tampilan</div>
 <select id="modelSel" aria-label="Model AI" title="Model AI">
 <option value="kilo">⚡ Xen Cepat</option>
 <option value="ovh">🛟 Xen Darurat</option>
@@ -370,21 +397,27 @@ body.light .update-banner{color:#fff}
 <option value="pollinations">🧠 Xen Cadangan</option>
 </select>
 <span class="clock-chip" id="clockChip" title="Jam lokal">🕐 --:--</span>
-<button class="icon-btn" id="btnReading" title="Mode fokus membaca">📖 Fokus</button>
-<button class="icon-btn" id="btnFontQuick" title="Ukuran teks cepat">A+</button>
+<div class="overflow-row">
+<button class="icon-btn" id="btnTheme" title="Tema gelap/terang">🌙 Tema</button>
+<button class="icon-btn" id="btnFullscreen" title="Mode fokus / layar penuh">⛶ Layar penuh</button>
+</div>
+<div class="overflow-row">
+<button class="icon-btn" id="btnReading" title="Mode fokus membaca">📖 Fokus baca</button>
+<button class="icon-btn" id="btnFind" title="Cari di percakapan ini">🔍 Cari pesan</button>
+</div>
+<div class="overflow-row">
+<button class="icon-btn" id="btnFontQuick" title="Ukuran teks cepat">A+ Ukuran teks</button>
 <button class="icon-btn" id="btnRateQuick" title="Kecepatan bicara cepat">🗣️ 1×</button>
-<button class="icon-btn" id="btnFind" title="Cari di percakapan ini">🔍</button>
-<span class="status-dot" id="statusDot" title="Status server Xen AI"><i></i><span>Mengecek…</span></span>
-<div class="spacer"></div>
+</div>
+<div class="overflow-title">Suara</div>
 <button class="icon-btn" id="btnVoice" title="Suara jawaban AI">🔊 Suara: On</button>
-<button class="icon-btn" id="btnStopSpeak" title="Berhenti bicara">⏹</button>
-<button class="icon-btn" id="btnContVoice" title="Mode ngobrol suara berkelanjutan">🎙️ Ngobrol</button>
-<button class="icon-btn" id="btnSettings" title="Pengaturan suara">⚙️</button>
-<button class="icon-btn" id="btnFullscreen" title="Mode fokus / layar penuh">⛶</button>
-<button class="icon-btn" id="btnTheme" title="Tema gelap/terang">🌙</button>
+<button class="icon-btn" id="btnContVoice" title="Mode ngobrol suara berkelanjutan">🎙️ Ngobrol suara</button>
+<button class="icon-btn" id="btnStopSpeak" title="Berhenti bicara">⏹ Berhenti bicara</button>
+<button class="icon-btn" id="btnSettings" title="Pengaturan">⚙️ Pengaturan</button>
+</div>
 </div>
 
-<div class="update-banner" id="updateBanner"><span>Xen AI — identitas baru, 16 mode, streaming asli, cadangan OVH + AI Horde terbukti jalan.</span><button id="btnCloseBanner">Oke!</button></div>
+<div class="update-banner" id="updateBanner"><span>Xen AI — topbar ringkas, kontrol lain di tombol ⋯ Menu. 16 mode, streaming asli.</span><button id="btnCloseBanner">Oke!</button></div>
 <div class="panel" id="settingsPanel">
 <div class="panel-inner">
 <strong style="color:var(--text)">⚙️ Pengaturan</strong>
@@ -1250,7 +1283,7 @@ modelSel.onchange = function(){ prefs.model = modelSel.value; savePrefs(); };
 var btnTheme = document.getElementById("btnTheme");
 function renderTheme(){
 document.body.classList.toggle("light", prefs.theme === "light");
-btnTheme.textContent = prefs.theme === "light" ? "☀️" : "🌙";
+btnTheme.textContent = prefs.theme === "light" ? "☀️ Tema terang" : "🌙 Tema gelap";
 }
 btnTheme.onclick = function(){
 prefs.theme = prefs.theme === "light" ? "dark" : "light";
@@ -2023,6 +2056,23 @@ new MutationObserver(greet).observe(document.getElementById("chatInner")||docume
 })();
 </script>
 
+
+<script>
+/* Menu overflow topbar */
+(function(){
+var btn=document.getElementById("btnOverflow"),panel=document.getElementById("topOverflow");
+if(!btn||!panel)return;
+function setOpen(open){panel.classList.toggle("open",open);btn.setAttribute("aria-expanded",open?"true":"false");}
+btn.addEventListener("click",function(e){e.stopPropagation();setOpen(!panel.classList.contains("open"));});
+panel.addEventListener("click",function(e){e.stopPropagation();});
+document.addEventListener("click",function(){setOpen(false);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")setOpen(false);});
+["btnSettings","btnReading","btnFind","btnFullscreen"].forEach(function(id){
+var el=document.getElementById(id);
+if(el)el.addEventListener("click",function(){setOpen(false);});
+});
+})();
+</script>
 <script>
 /* UI bersih: buang emoji dari tombol & pilihan utama */
 (function(){
