@@ -110,9 +110,9 @@ if (!c.messages.length) {
 var hero = document.createElement("div");
 hero.className = "hero";
 hero.innerHTML =
-'<div class="orb">X</div><span class="badge">✨ Chat AI sungguhan — bisa diajak ngomong</span>' +
+'<div class="hero-art"><img class="hero-avatar" src="/avatar.svg" alt="Xen AI versi anime: cowok rambut pirang, mata biru, jaket hitam" width="220" height="220"></div><span class="badge">Anime Edition — bisa diajak ngomong</span>' +
 '<h1>Halo, aku <span class="grad">Xen AI</span></h1>' +
-'<p>Tanya apa saja, minta dibuatkan gambar, atau tap tombol 🎤 dan ngomong langsung. Aku jawab pakai suara juga kalau toggle suara menyala.</p>';
+'<p>Yo! Tanya apa saja, minta dibuatkan gambar, atau tap tombol mikrofon dan ngomong langsung. Aku jawab pakai suara juga kalau toggle suara menyala.</p>';
 var chips = document.createElement("div");
 chips.className = "chips";
 SUGGESTIONS.forEach(function(s){
@@ -133,7 +133,7 @@ var row = document.createElement("div");
 row.className = "row " + (m.role === "user" ? "user" : "ai");
 var av = document.createElement("div");
 av.className = "avatar";
-av.textContent = m.role === "user" ? "👑" : "X";
+if(m.role==="user"){av.textContent="👑";}else{av.innerHTML='<img src="/avatar.svg" alt="" width="36" height="36">';}
 var bubble = document.createElement("div");
 bubble.className = "bubble";
 var who = document.createElement("span");
@@ -333,7 +333,7 @@ function setStatus(html){ statusLine.innerHTML = html || ""; }
 function typingEl(){
 var row = document.createElement("div");
 row.className = "row ai"; row.id = "typingRow";
-row.innerHTML = '<div class="avatar">X</div><div class="bubble"><span class="who">XEN AI</span><span class="typing"><i></i><i></i><i></i></span></div>';
+row.innerHTML = '<div class="avatar"><img src="/avatar.svg" alt="" width="36" height="36"></div><div class="bubble"><span class="who">XEN AI</span><span class="typing"><i></i><i></i><i></i></span></div>';
 return row;
 }
 
@@ -529,7 +529,7 @@ input.focus();
 }
 if (!prefs.dataSaver && prefs.typewriter && msg.role === "ai" && msg.type !== "image" && msg.text && msg.text.length > 40) {
 var row=document.createElement("div"); row.className="row ai";
-row.innerHTML='<div class="avatar">X</div><div class="bubble"><span class="who">XEN AI</span><div class="tw"></div></div>';
+row.innerHTML='<div class="avatar"><img src="/avatar.svg" alt="" width="36" height="36"></div><div class="bubble"><span class="who">XEN AI</span><div class="tw"></div></div>';
 chatInner.appendChild(row); scrollBottom();
 var tw=row.querySelector(".tw"), full=msg.text, shown=0;
 document.getElementById("btnStopGen").classList.add("show");
@@ -580,7 +580,7 @@ if (stopRequested) return;
 if (!streamRow) {
 typing.remove();
 streamRow = document.createElement("div"); streamRow.className = "row ai";
-streamRow.innerHTML = '<div class="avatar">X</div><div class="bubble"><span class="who">XEN AI</span><div class="sb"></div></div>';
+streamRow.innerHTML = '<div class="avatar"><img src="/avatar.svg" alt="" width="36" height="36"></div><div class="bubble"><span class="who">XEN AI</span><div class="sb"></div></div>';
 chatInner.appendChild(streamRow); streamBody = streamRow.querySelector(".sb");
 }
 streamBody.innerHTML = formatText(partial) + " ▍"; scrollBottom();
@@ -1328,10 +1328,10 @@ applyLang();
 var streamChk=document.getElementById("streamChk"); streamChk.checked=prefs.streaming!==false;
 streamChk.onchange=function(){ prefs.streaming=streamChk.checked; savePrefs(); };
 /* banner update */
-if(!localStorage.getItem("xenai_seen_tembaga")) document.getElementById("updateBanner").classList.add("show");
+if(!localStorage.getItem("xenai_seen_anime")) document.getElementById("updateBanner").classList.add("show");
 document.getElementById("btnCloseBanner").onclick=function(){
 document.getElementById("updateBanner").classList.remove("show");
-localStorage.setItem("xenai_seen_tembaga","1");
+localStorage.setItem("xenai_seen_anime","1");
 };
 /* ukuran teks & kecepatan bicara cepat */
 var FONT_STEPS=["0.9rem","0.98rem","1.1rem","1.22rem"];

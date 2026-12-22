@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Xen AI — Asisten AI Serba Bisa</title>
-<meta name="description" content="Xen AI Premium: 16 mode AI berbahasa Indonesia, streaming, suara, gambar, coding, bisnis, cerita, dan Toxic. Dibuat oleh Nelzz.">
+<title>Xen AI — Anime Edition</title>
+<meta name="description" content="Xen AI Anime Edition: 16 mode AI berbahasa Indonesia, streaming, suara, gambar, coding, bisnis, cerita, dan Toxic. Dibuat oleh Nelzz.">
 <link rel="preconnect" href="https://api.kilo.ai">
 <link rel="dns-prefetch" href="https://image.pollinations.ai">
-<meta name="theme-color" content="#14100c">
+<meta name="theme-color" content="#0d1322">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Xen AI — Asisten AI Serba Bisa">
+<meta property="og:title" content="Xen AI — Anime Edition">
 <meta property="og:description" content="Chat AI berbahasa Indonesia yang bisa diajak ngomong pakai suara, buat gambar, bantu coding, menulis, dan belajar.">
 <meta property="og:url" content="https://xen-ai-errtks.vercel.app/">
 <meta property="og:image" content="https://xen-ai-errtks.vercel.app/icon.svg">
@@ -23,7 +23,7 @@
 <div class="glow"></div><canvas id="particles" aria-hidden="true"></canvas>
 <div class="app">
 <aside class="sidebar" id="sidebar">
-<div class="logo">Xen<span>AI</span><small>16 Mode — Streaming — Suara</small></div>
+<div class="logo"><img class="logo-avatar" src="/avatar.svg" alt="Xen AI versi anime" width="52" height="52"><div class="logo-text">Xen<span>AI</span><small>Anime Edition — 16 Mode</small></div></div>
 <div class="creator-badge" title="Pembuat / Creator Xen AI">👑 Pembuat: Nelzz</div>
 <button class="btn-new" id="btnNew">＋ Bikin Percakapan</button>
 <input class="search-box" id="searchBox" type="search" placeholder="🔎 Cari riwayat chat…">
@@ -102,7 +102,7 @@
 </div>
 </div>
 
-<div class="update-banner" id="updateBanner"><span>Xen AI — warna baru tembaga, topbar ringkas, kontrol lain di tombol ⋯ Menu. 16 mode, streaming asli.</span><button id="btnCloseBanner">Oke!</button></div>
+<div class="update-banner" id="updateBanner"><span>Xen AI Anime Edition — rambut pirang, mata biru, jaket hitam. 16 mode, streaming asli, kontrol lain di tombol ⋯ Menu.</span><button id="btnCloseBanner">Oke!</button></div>
 <div class="panel" id="settingsPanel">
 <div class="panel-inner">
 <strong style="color:var(--text)">⚙️ Pengaturan</strong>
@@ -120,7 +120,7 @@
 <label><input type="checkbox" id="streamChk"> Streaming jawaban asli</label>
 <label><input type="checkbox" id="wakeChk"> Panggil "Xen" (wake phrase, Chrome/Edge)</label>
 <label>Gaya gambar <select id="imgStyleSel"><option value="">Tanpa gaya khusus</option><option value=", anime style, vibrant">Anime</option><option value=", photorealistic, ultra detailed">Foto realistis</option><option value=", 3d render, pixar style">3D</option><option value=", cyberpunk, neon lights">Cyberpunk</option><option value=", watercolor painting">Cat air</option><option value=", pixel art">Pixel art</option><option value=", cute sticker, die-cut, white border, flat vector">Stiker</option><option value=", minimalist logo design, flat vector, clean background">Logo</option><option value=", phone wallpaper, vertical composition, vibrant">Wallpaper HP</option></select></label>
-<label>Warna aksen <select id="accentSel"><option value="">Tembaga (bawaan)</option><option value="biru">Biru baja</option><option value="pink">Merah muda</option></select></label>
+<label>Warna aksen <select id="accentSel"><option value="">Pirang emas (bawaan)</option><option value="biru">Biru mata</option><option value="pink">Sakura</option></select></label>
 <label>Wallpaper chat <select id="wallSel"><option value="">Polos</option><option value="wall-grid">Grid</option><option value="wall-dots">Titik</option><option value="wall-aurora">Aurora</option></select></label>
 <label><input type="checkbox" id="particlesChk"> Animasi partikel latar</label>
 <label><input type="checkbox" id="soundChk"> Suara notifikasi jawaban</label>
@@ -182,9 +182,9 @@
 <input class="search-box" id="glossarySearch" placeholder="Cari istilah… (API, AI, HTML, dll)" style="margin:12px 0">
 <div id="glossaryList"></div></div></div>
 <div class="modal" id="aboutModal" role="dialog" aria-label="Tentang Xen AI"><div class="modal-card" style="text-align:center">
-<div class="orb" style="width:84px;height:84px;margin:0 auto 10px;border-radius:28px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:2.6rem;font-weight:900;color:#fff">X</div>
+<img src="/avatar.svg" alt="Xen AI versi anime" style="width:120px;height:120px;margin:0 auto 10px;border-radius:24px;display:block;border:3px solid var(--accent)">
 <h2>Xen AI</h2>
-<p style="color:var(--muted);margin:10px 0">Asisten AI berbahasa Indonesia: 16 mode, streaming, suara, gambar, prompt library, catatan, tugas, statistik, dan PWA.</p>
+<p style="color:var(--muted);margin:10px 0">Asisten AI berbahasa Indonesia versi anime: rambut pirang, mata biru, jaket hitam. 16 mode, streaming, suara, gambar, prompt library, catatan, tugas, statistik, dan PWA.</p>
 <p>👑 Dibuat oleh <b>Nelzz</b> — Pembuat/Creator Xen AI (role tertinggi).</p>
 <p style="color:var(--muted);font-size:.88rem;margin:10px 0">Chat memakai API AI gratis (Kilo, cadangan darurat OVHcloud/AI Horde, lalu Pollinations). Data percakapan tersimpan lokal di browser kamu.</p>
 <button class="icon-btn" data-close="aboutModal">✕ Tutup</button></div></div>

@@ -1,13 +1,13 @@
 {
-  "name": "Xen AI — Asisten AI Serba Bisa",
+  "name": "Xen AI — Anime Edition",
   "short_name": "Xen AI",
-  "description": "Xen AI Premium: 16 mode AI berbahasa Indonesia, streaming, suara, gambar, dan bisa di-install. Dibuat oleh Nelzz.",
+  "description": "Xen AI Anime Edition: 16 mode AI berbahasa Indonesia, streaming, suara, gambar, dan bisa di-install. Dibuat oleh Nelzz.",
   "lang": "id",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#14100c",
-  "theme_color": "#14100c",
+  "background_color": "#0d1322",
+  "theme_color": "#0d1322",
   "icons": [
     {
       "src": "icon.svg",

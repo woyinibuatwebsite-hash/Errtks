@@ -1,6 +1,6 @@
 // Xen AI service worker — cache shell agar bisa dibuka offline.
-const CACHE = "xen-ai-tembaga";
-const SHELL = ["/", "/index.html", "/style.css", "/app.js", "/manifest.json", "/icon.svg", "/404.html"];
+const CACHE = "xen-ai-anime";
+const SHELL = ["/", "/index.html", "/style.css", "/app.js", "/manifest.json", "/icon.svg", "/avatar.svg", "/404.html"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
