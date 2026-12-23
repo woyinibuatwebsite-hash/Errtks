@@ -12,11 +12,12 @@
 <meta property="og:title" content="Xen AI — Premium Anime Edition">
 <meta property="og:description" content="Chat AI berbahasa Indonesia yang bisa diajak ngomong pakai suara, buat gambar, bantu coding, menulis, dan belajar.">
 <meta property="og:url" content="https://xen-ai-errtks.vercel.app/">
-<meta property="og:image" content="https://xen-ai-errtks.vercel.app/icon.svg">
+<meta property="og:image" content="https://xen-ai-errtks.vercel.app/icon-512.png">
 <meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="canonical" href="https://xen-ai-errtks.vercel.app/">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -65,7 +66,7 @@
 
 <section class="lp-hero" id="lp-hero">
 <div class="lp-hero-copy reveal">
-<span class="lp-badge"><svg class="ic"><use href="#i-spark"/></svg> Anime Edition · Biru Cerah · 16 Mode</span>
+<span class="lp-badge"><svg class="ic"><use href="#i-spark"/></svg> Premium 200 · Anime Edition · Biru Cerah · 16 Mode</span>
 <h1>Ngobrol sama AI,<br><span>secepat kilat,</span><br>sekeren anime.</h1>
 <p>Xen AI adalah asisten AI berbahasa Indonesia buatan <b>Nelzz</b>: streaming asli, bisa diajak ngomong, bikin gambar, bantu coding, bisnis, cerita — sampai mode Toxic yang siap nge-roast.</p>
 <div class="lp-actions">
@@ -76,6 +77,7 @@
 <div><b>16</b><span>mode AI</span></div>
 <div><b>4</b><span>jalur backend</span></div>
 <div><b>100%</b><span>bahasa Indonesia</span></div>
+<div><b>200</b><span>versi premium</span></div>
 </div>
 </div>
 <div class="lp-stage reveal" aria-hidden="true">
@@ -176,7 +178,7 @@
 <div class="logo"><img class="logo-avatar" src="/avatar.svg" alt="Logo Xen AI biru cerah" width="52" height="52"><div class="logo-text">Xen<span>AI</span><small>Anime Edition — 16 Mode</small></div></div>
 <div class="creator-badge" title="Pembuat / Creator Xen AI">👑 Pembuat: Nelzz</div>
 <button class="btn-new" id="btnNew">＋ Bikin Percakapan</button>
-<input class="search-box" id="searchBox" type="search" placeholder="🔎 Cari riwayat chat…">
+<input class="search-box" id="searchBox" type="search" aria-label="Cari riwayat chat" placeholder="🔎 Cari riwayat chat…">
 <div class="side-actions">
 <button id="btnExportTxt" title="Unduh percakapan aktif sebagai .txt">⬇ .txt</button>
 <button id="btnExportMd" title="Unduh percakapan aktif sebagai .md">⬇ .md</button>
@@ -253,7 +255,7 @@
 </div>
 </div>
 
-<div class="update-banner" id="updateBanner"><span>Xen AI Premium — portofolio + chat 16 mode, streaming asli, ikon custom, kontrol lain di tombol ⋯ Menu.</span><button id="btnCloseBanner">Oke!</button></div>
+<div class="update-banner" id="updateBanner"><span>Xen AI Premium 200 — upgrade full: lebih cepat, bug dibereskan, topbar HP rapi, Stop beneran berhenti. Kontrol lain di tombol ⋯ Menu.</span><button id="btnCloseBanner">Oke!</button></div>
 <div class="panel" id="settingsPanel">
 <div class="panel-inner">
 <strong style="color:var(--text)">⚙️ Pengaturan</strong>
@@ -293,18 +295,18 @@
 
 <div class="composer-wrap">
 <div class="composer">
-<textarea id="input" rows="1" maxlength="4000" placeholder="Ketik pesan… /hitung 12*8 • /gambar kucing • /baru • atau tap 🎤"></textarea>
+<textarea id="input" aria-label="Pesan untuk Xen AI" rows="1" maxlength="4000" placeholder="Ketik pesan… /hitung 12*8 • /gambar kucing • /baru • atau tap 🎤"></textarea>
 <div class="composer-bar">
 <button class="mic-btn" id="btnMic" title="Ngomong ke Xen AI" aria-label="Input suara">🎤</button>
-<button class="attach-btn" id="btnAttach" title="Unggah file teks untuk dibaca AI">📎</button>
-<input type="file" id="fileInput" accept=".txt,.md,.csv,.json,.js,.ts,.html,.css,.py,.java,.c,.cpp,.log,.xml,.yml,.yaml,text/plain" hidden>
+<button class="attach-btn" id="btnAttach" title="Unggah file teks untuk dibaca AI" aria-label="Unggah file teks">📎</button>
+<input type="file" id="fileInput" accept=".txt,.md,.markdown,.csv,.tsv,.json,.jsonl,.js,.mjs,.cjs,.ts,.tsx,.jsx,.html,.htm,.css,.scss,.py,.java,.c,.h,.cpp,.cc,.hpp,.cs,.go,.rs,.php,.rb,.sh,.bash,.log,.xml,.yml,.yaml,.toml,.ini,.cfg,.sql,.svg,text/plain" hidden>
 <span id="micHint" style="color:var(--muted);font-size:.85rem">Enter = kirim • Shift+Enter = baris baru</span><span id="stats"></span>
 <span class="voice-bars" id="voiceBars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-<button class="stop-btn" id="btnStopGen" title="Berhenti membuat jawaban">⏹ Stop</button>
+<button class="stop-btn" id="btnStopGen" title="Berhenti membuat jawaban" aria-label="Berhenti membuat jawaban">⏹ Stop</button>
 <button class="send-btn" id="btnSend">Kirim ➤</button>
 </div>
 </div>
-<div class="status-line" id="statusLine"></div>
+<div class="status-line" id="statusLine" role="status" aria-live="polite"></div>
 </div>
 </main>
 </div>

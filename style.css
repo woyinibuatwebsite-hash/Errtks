@@ -603,3 +603,20 @@ body.light .lp-foot button{color:#0077cc}
  .landing{scroll-behavior:auto}
 }
 @media print{.landing{display:none}body.view-landing .app{visibility:visible}}
+
+/* ===== Premium 200: perbaikan mobile/a11y/kontras ===== */
+.lp-sec,.lp-hero{scroll-margin-top:84px}
+body.light{--danger:#c2183a;--accent2:#0063a8}
+body.light .conv-btn-del{color:#c2183a}
+@media(max-width:640px){
+ .topbar{gap:5px;padding:8px}
+ .topbar .status-dot span{display:none}
+ .topbar #btnHome{padding:8px 7px;font-size:.82rem}
+ .topbar .conv-btn{min-height:40px}
+ .btn-overflow{min-height:40px;padding:8px 9px}
+ .topbar #modeSel{min-height:40px}
+ .composer-bar button{min-height:40px;min-width:40px}
+ .side-actions button{min-height:40px}
+}
+@media print{.panel,.modal,.update-banner,#btnScrollBottom{display:none!important}}
+.gen{aspect-ratio:1/1;object-fit:cover}

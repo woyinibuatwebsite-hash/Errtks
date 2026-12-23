@@ -1,6 +1,7 @@
 // Daftar mode/penyedia internal Xen AI (dipakai UI).
 export default function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  if (req.method !== "GET") { res.setHeader("Allow", "GET"); res.status(405).json({ error: "Gunakan GET." }); return; }
   res.status(200).json({
     providers: [
       { id: "kilo", label: "Xen Cepat", model: "kilo-auto/free" },

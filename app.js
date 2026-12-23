@@ -18,27 +18,42 @@ var sidebar = document.getElementById("sidebar");
 var scrim = document.getElementById("scrim");
 
 var prefs = { voice: true, theme: "dark", mode: "umum", model: "kilo", rate: 1.02, pitch: 1, voiceURI: "", continuous: false, fontSize: "0.98rem", typewriter: true, typeSpeed: 25, imgSize: "1024x1024", imgStyle: "", accent: "", wallpaper: "", particles: true, notifySound: false, dataSaver: false, userName: "", answerStyle: "", uiLang: "id", streaming: true, wakePhrase: false };
-try { Object.assign(prefs, JSON.parse(localStorage.getItem(LS_PREFS) || "{}")); } catch(e){}
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ return false; } }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+try { var _p=JSON.parse(lsGet(LS_PREFS) || "{}"); if(_p&&typeof _p==="object"&&!Array.isArray(_p)) Object.assign(prefs,_p); } catch(e){}
+if(["umum","coding","penulis","guru","gambar","mikir","roleplay","terjemah","ringkas","ide","game","sehat","bisnis","musik","cerita","toxic"].indexOf(prefs.mode)===-1) prefs.mode="umum";
+if(["","biru","pink"].indexOf(prefs.accent)===-1) prefs.accent="";
+if(["","wall-grid","wall-dots","wall-aurora"].indexOf(prefs.wallpaper)===-1) prefs.wallpaper="";
+["rate","pitch","typeSpeed"].forEach(function(k){ prefs[k]=Number(prefs[k])||({rate:1.02,pitch:1,typeSpeed:25})[k]; });
+prefs.userName=String(prefs.userName||"").slice(0,40);
 var conversations = [];
-try { conversations = JSON.parse(localStorage.getItem(LS_CONVS) || "[]"); } catch(e){ conversations = []; }
-var activeId = localStorage.getItem(LS_ACTIVE) || null;
+try { var _c=JSON.parse(lsGet(LS_CONVS) || "[]"); if(Array.isArray(_c)) conversations=_c; } catch(e){ conversations = []; }
+conversations=conversations.filter(function(c){return c&&typeof c==="object"&&Array.isArray(c.messages);}).slice(0,50);
+conversations.forEach(function(c){ c.id=String(c.id||uid0()); c.title=String(c.title||"Chat baru").slice(0,80); c.updated=Number(c.updated)||Date.now();
+ c.messages=c.messages.filter(function(m){return m&&(m.role==="user"||m.role==="ai"||m.role==="assistant");}).map(function(m){
+  var o={role:m.role==="user"?"user":"ai",text:String(m.text||"").slice(0,12000),ts:Number(m.ts)||Date.now()};
+  if(m.type==="image"&&typeof m.url==="string"&&/^https:\/\//i.test(m.url)){o.type="image";o.url=m.url;o.prompt=String(m.prompt||"").slice(0,500);}
+  if(m.bookmarked)o.bookmarked=true; if(m.reaction)o.reaction=String(m.reaction).slice(0,4); return o; }); });
+function uid0(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
+var activeId = lsGet(LS_ACTIVE) || null;
 if (["kilo","ovh","horde","pollinations"].indexOf(prefs.model) === -1) prefs.model = "kilo";
 var busy = false;
+var currentAbort = null;
 var stopRequested = false, typeTimer = null, finishTyping = null;
 var lastInputWasVoice = false;
 
-function savePrefs(){ localStorage.setItem(LS_PREFS, JSON.stringify(prefs)); }
+function savePrefs(){ lsSet(LS_PREFS, JSON.stringify(prefs)); }
 function saveConvs(){
 conversations = conversations.slice(0, 50);
-try {
-localStorage.setItem(LS_CONVS, JSON.stringify(conversations));
-localStorage.setItem(LS_ACTIVE, activeId || "");
-} catch(e) {
-// localStorage penuh: buang percakapan terlama yang tidak aktif, coba lagi.
-for (var i = conversations.length - 1; i >= 0; i--) {
-if (conversations[i].id !== activeId) { conversations.splice(i, 1); break; }
-}
-try { localStorage.setItem(LS_CONVS, JSON.stringify(conversations)); } catch(e2) {}
+var guard=0;
+while(guard++<60){
+ if(lsSet(LS_CONVS, JSON.stringify(conversations))){ lsSet(LS_ACTIVE, activeId || ""); return; }
+ var idx=-1;
+ for (var i = conversations.length - 1; i >= 0; i--) if (conversations[i].id !== activeId && !conversations[i].pinned) { idx=i; break; }
+ if(idx===-1) for (var j = conversations.length - 1; j >= 0; j--) if (conversations[j].id !== activeId) { idx=j; break; }
+ if(idx===-1) return;
+ conversations.splice(idx,1);
 }
 }
 function copyText(txt){
@@ -76,12 +91,15 @@ function escapeHtml(s){
 return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 function highlight(code){
-var esc = escapeHtml(code);
-return esc
-.replace(/(\/\/[^\n]*|#[^\n]*)/g, '<span class="tok-c">$1</span>')
-.replace(/(&quot;[^&]*?&quot;|'[^'\n]*'|`[^`]*`)/g, '<span class="tok-s">$1</span>')
-.replace(/\b(const|let|var|function|return|if|else|for|while|class|import|from|export|def|print|await|async|new|try|catch)\b/g, '<span class="tok-k">$1</span>')
-.replace(/\b(\d+(\.\d+)?)\b/g, '<span class="tok-n">$1</span>');
+var re=/(\/\/[^\n]*|#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`[^`]*`)|\b(const|let|var|function|return|if|else|for|while|class|import|from|export|def|print|await|async|new|try|catch)\b|\b(\d+(?:\.\d+)?)\b/g;
+var out="",last=0,m;
+while((m=re.exec(code))){
+ out+=escapeHtml(code.slice(last,m.index));
+ var cls=m[1]?"tok-c":m[2]?"tok-s":m[3]?"tok-k":"tok-n";
+ out+='<span class="'+cls+'">'+escapeHtml(m[0])+"</span>";
+ last=m.index+m[0].length;
+}
+return out+escapeHtml(code.slice(last));
 }
 function formatText(s){
 var parts = String(s).split(/```/);
@@ -95,7 +113,8 @@ var t = escapeHtml(parts[i]);
 t = t.replace(/`([^`]+)`/g, "<code>$1</code>");
 t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
 t = t.replace(/~~([^~]+)~~/g, "<s>$1</s>");
-t = t.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:700">$1</a>');
+t = t.replace(/(https?:\/\/[^\s<]+)/g, function(u){ var tail=""; while(/[).,!?]$/.test(u)){ tail=u.slice(-1)+tail; u=u.slice(0,-1); } return '<a href="'+u+'" target="_blank" rel="noopener" style="color:var(--accent2);font-weight:700">'+u+"</a>"+tail; });
+t = t.replace(/(^|[^*])\*([^\s*][^*]*)\*/g, "$1<em>$2</em>");
 var lines = t.split("\n");
 var out = [], inList = false, inOl = false;
 for (var j = 0; j < lines.length; j++) {
@@ -316,7 +335,7 @@ emptyP.textContent = "Tidak ada percakapan yang cocok.";
 convList.appendChild(emptyP);
 }
 list.sort(function(a,b){ return ((b.pinned?1:0)-(a.pinned?1:0)) || (b.updated-a.updated); });
-list.forEach(function(c){
+list.slice(0,50).forEach(function(c){
 var item = document.createElement("div");
 item.className = "conv" + (c.id === activeId ? " active" : "");
 var t = document.createElement("button");
@@ -324,12 +343,13 @@ t.className = "t";
 t.style.cssText = "background:none;border:none;color:inherit;text-align:left;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
 t.textContent = (c.pinned?"📌 ":"💬 ") + (c.title || "Chat baru") + (c.tag ? "  🏷️" + c.tag : "");
 t.onclick = function(){
+if(busyGuard()) return;
 activeId = c.id; saveConvs(); renderSidebar(); renderChat(); closeSidebarMobile();
 };
 var del = document.createElement("button");
 del.className = "del"; del.textContent = "🗑"; del.title = "Hapus percakapan";
 del.onclick = function(ev){
-ev.stopPropagation();
+ev.stopPropagation(); if(busyGuard()) return;
 if (!confirm('Hapus percakapan "' + (c.title || "Chat baru") + '"?')) return;
 conversations = conversations.filter(function(x){ return x.id !== c.id; });
 if (activeId === c.id) activeId = conversations.length ? conversations[0].id : null;
@@ -355,7 +375,7 @@ var copy=JSON.parse(JSON.stringify(c)); copy.id=uid(); copy.title=(c.title||"Cha
 conversations.unshift(copy); activeId=copy.id;
 }]].forEach(function(cfg){
 var mb=document.createElement("button"); mb.className="mini"; mb.textContent=cfg[0]; mb.title=cfg[1];
-mb.onclick=function(ev){ ev.stopPropagation(); cfg[2](); saveConvs(); renderSidebar(); renderChat(); };
+mb.onclick=function(ev){ ev.stopPropagation(); if(busyGuard()) return; cfg[2](); saveConvs(); renderSidebar(); renderChat(); };
 item.appendChild(mb);
 });
 item.appendChild(ren);
@@ -365,7 +385,8 @@ convList.appendChild(item);
 }
 
 function scrollBottom(){ chatScroll.scrollTop = chatScroll.scrollHeight; }
-function setStatus(html){ statusLine.innerHTML = html || ""; }
+function setStatus(html){ statusLine.textContent = String(html||"").replace(/<[^>]*>/g,""); }
+function busyGuard(){ if(busy){ setStatus("Tunggu jawaban selesai atau tap Stop dulu ya."); return true; } return false; }
 
 function typingEl(){
 var row = document.createElement("div");
@@ -424,13 +445,20 @@ if (/(siapa|namamu)/.test(t)) return "Aku Xen AI, asisten AI berbahasa Indonesia
 return "Maaf, server AI gratisnya sedang sibuk/kena batas sesaat. Coba kirim lagi dalam waktu kurang dari semenit ya 🙏";
 }
 
+function fetchTimeout(url,opts,ms){
+var ctrl=("AbortController" in window)?new AbortController():null;
+var timer=ctrl?setTimeout(function(){ctrl.abort();},ms):null;
+if(currentAbort&&ctrl){ if(currentAbort.signal.aborted) ctrl.abort(); else currentAbort.signal.addEventListener("abort",function(){ctrl.abort();},{once:true}); }
+opts=opts||{}; if(ctrl)opts.signal=ctrl.signal;
+return fetch(url,opts).then(function(r){ if(timer)clearTimeout(timer); return r; },function(e){ if(timer)clearTimeout(timer); throw e; });
+}
 function directKilo(c){
 var msgs = [{ role: "system", content: personaNow() }].concat(historyForApi(c));
-return fetch("https://api.kilo.ai/api/gateway/chat/completions", {
+return fetchTimeout("https://api.kilo.ai/api/gateway/chat/completions", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
 body: JSON.stringify({ model: "kilo-auto/free", messages: msgs })
-}).then(function(r){ return r.json(); }).then(function(data){
+},25000).then(function(r){ return r.json(); }).then(function(data){
 var text = data && data.choices && data.choices[0] && data.choices[0].message
 ? String(data.choices[0].message.content || "").trim() : "";
 if (!text) throw new Error("upstream");
@@ -469,7 +497,7 @@ return (m.role === "assistant" ? "Xen AI" : "Pengguna") + ": " + m.content.repla
 });
 var prompt = (personaNow()) + " | Percakapan: " + lines.join(" | ") + " | Xen AI:";
 var url = "https://text.pollinations.ai/" + encodeURIComponent(prompt.slice(0, 6000)) + "?model=openai-fast";
-return fetch(url).then(function(r){ return r.text(); }).then(function(text){
+return fetchTimeout(url,{},12000).then(function(r){ return r.text(); }).then(function(text){
 text = (text || "").trim();
 if (!text || /free limit reached/i.test(text) || text.charAt(0) === "{") throw new Error("upstream");
 return text.replace(/^Xen AI:\s*/i, "");
@@ -477,16 +505,17 @@ return text.replace(/^Xen AI:\s*/i, "");
 }
 
 function askApi(c, onDelta){
+currentAbort=("AbortController" in window)?new AbortController():null;
 var payload = { messages: historyForApi(c), mode: prefs.mode, model: prefs.model, name: prefs.userName || "", style: prefs.answerStyle || "", lang: prefs.uiLang || "id" };
 if (prefs.streaming && prefs.model === "kilo" && !prefs.dataSaver && window.ReadableStream) {
 payload.stream = true;
-return fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+return fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: currentAbort?currentAbort.signal:undefined })
 .then(function(r){
 if (!r.ok || !r.body || !r.body.getReader) throw new Error("stream");
-var reader = r.body.getReader(), decoder = new TextDecoder(), buf = "", full = "";
+var reader = r.body.getReader(), decoder = new TextDecoder(), buf = "", full = "", sawDelta=false;
 function pump(){
 return reader.read().then(function(res){
-if (res.done) { if (full.trim()) return full.trim(); throw new Error("kosong"); }
+if (res.done) { buf+=decoder.decode(); if(buf.trim().indexOf('data:')===0){ try{var jj=JSON.parse(buf.trim().slice(5).trim()); if(jj.done&&jj.reply) full=jj.reply; else if(jj.delta) full+=jj.delta;}catch(e){} } if (full.trim()) return full.trim(); throw new Error("kosong"); }
 buf += decoder.decode(res.value, { stream: true });
 var lines = buf.split("\n"); buf = lines.pop();
 lines.forEach(function(line){
@@ -494,7 +523,7 @@ line = line.trim();
 if (line.indexOf("data:") !== 0) return;
 try { var j = JSON.parse(line.slice(5).trim());
 if (j.reset) full = "";
-if (j.delta) { full += j.delta; if (onDelta) onDelta(full); }
+if (j.delta) { sawDelta=true; full += j.delta; if (onDelta) onDelta(full); }
 if (j.done && j.reply) full = j.reply;
 } catch(e){}
 });
@@ -502,16 +531,16 @@ return pump();
 });
 }
 return pump();
-}).catch(function(){ payload.stream = false; return askApiPlain(c, payload); });
+}).catch(function(err){ if(stopRequested) throw err; if(sawDelta&&full.trim()) return full.trim(); payload.stream = false; return askApiPlain(c, payload); });
 }
 return askApiPlain(c, payload);
 }
 function askApiPlain(c, payload){
-return fetch("/api/chat", {
+return fetchTimeout("/api/chat", {
 method: "POST",
 headers: { "Content-Type": "application/json" },
 body: JSON.stringify(payload)
-}).then(function(r){
+},55000).then(function(r){
 return r.json().catch(function(){ return {}; }).then(function(data){
 if (r.ok && data.reply) return data.reply;
 var err = new Error(data.error || ("HTTP " + r.status));
@@ -519,6 +548,7 @@ err.fallback = data.fallback;
 throw err;
 });
 }).catch(function(err){
+if(stopRequested) throw err;
 return directKilo(c).catch(function(){
 return directOVH(c);
 }).catch(function(){
@@ -530,7 +560,8 @@ return err.fallback || localFallback(c.messages[c.messages.length - 1].text);
 }
 
 function isImageRequest(text){
-if (prefs.mode === "gambar") return true;
+if (/^(jangan|tidak usah|nggak usah|stop)\b/i.test(text.trim())) return false;
+if (prefs.mode === "gambar") return !/^(apa|kenapa|bagaimana|jelaskan|siapa)\b/i.test(text.trim());
 var t = text.trim();
 if (/^(apa|kenapa|bagaimana|jelaskan|ceritakan|tulis|buatkan caption|buat caption|buatkan puisi|buatkan cerita|buatkan lirik)/i.test(t)) return false;
 return /^(tolong\s+)?(buatkan|buat|gambar|lukiskan|lukis|ilustrasikan)\s+(gambar|ilustrasi|poster|foto|wallpaper|logo|stiker)\b/i.test(t)
@@ -552,7 +583,7 @@ if (c.messages.length === 1 || c.title === "Chat baru") c.title = text.slice(0, 
 c.updated = Date.now();
 conversations.sort(function(a, b){ return b.updated - a.updated; });
 saveConvs(); renderSidebar(); renderChat();
-input.value = ""; try { localStorage.removeItem("xenai_draft_v1"); } catch(e){}
+input.value = ""; try { lsDel("xenai_draft_v1"); } catch(e){}
 input.dispatchEvent(new Event("input", { bubbles: true }));
 autoGrow(); if (typeof updateStats === "function") updateStats();
 
@@ -563,7 +594,7 @@ chatInner.appendChild(typing); scrollBottom();
 setStatus("Xen AI sedang berpikir…");
 
 function finish(msg){
-typing.remove();
+if(typing.parentNode) typing.remove();
 document.getElementById("btnStopGen").classList.remove("show");
 if (stopRequested) { busy=false; btnSend.disabled=false; setStatus("Dihentikan ⏹"); return; }
 function commit(){
@@ -572,7 +603,7 @@ saveConvs(); renderSidebar(); renderChat();
 busy = false; btnSend.disabled = false; setStatus("");
 if (prefs.notifySound) beep();
 if (prefs.voice || lastInputWasVoice) speak(msg.text || "Ini gambarnya, sudah jadi!");
-input.focus();
+if(window.innerWidth>760) input.focus();
 }
 if (!prefs.dataSaver && prefs.typewriter && msg.role === "ai" && msg.type !== "image" && msg.text && msg.text.length > 40) {
 var row=document.createElement("div"); row.className="row ai";
@@ -602,7 +633,7 @@ var styledPrompt=prompt+(prefs.imgStyle||"");
 var url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(styledPrompt) +
 "?width="+(dims[0]||1024)+"&height="+(dims[1]||1024)+"&nologo=true&seed=" + seed;
 var img = new Image();
-var done = false;
+var done = false, imgTried=0;
 var timer = setTimeout(function(){
 if (done) return; done = true;
 finish({ role: "ai", text: "Gambarnya lagi lama dibuat server gratisnya 😅 Coba lagi sebentar lagi, atau ubah sedikit prompt-nya ya.", ts: Date.now() });
@@ -613,7 +644,9 @@ finish({ role: "ai", type: "image", url: url, prompt: prompt,
 text: "Ini gambarnya 🎨 \"" + prompt + "\"", ts: Date.now() });
 };
 img.onerror = function(){
-if (done) return; done = true; clearTimeout(timer);
+if (done) return;
+if(imgTried<1){ imgTried++; img.src=url.replace(/seed=\d+/,"seed="+Math.floor(Math.random()*1000000)); return; }
+done = true; clearTimeout(timer);
 finish({ role: "ai", text: "Maaf, gambarnya gagal dibuat server gratisnya. Coba lagi sebentar lagi ya 🙏", ts: Date.now() });
 };
 img.src = url;
@@ -665,7 +698,7 @@ var clean = String(text || "")
 .replace(/https?:\/\/\S+/g, "")
 .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
 .replace(/\s+/g, " ").trim().slice(0, 1200);
-if (!clean) return;
+if (!clean) { if(prefs.continuous&&!busy&&!listening) setTimeout(function(){ if(prefs.continuous) btnMic.click(); },450); return; }
 speakStoppedByUser = false;
 synth.cancel();
 var chunks = clean.match(/[^.!?…]+[.!?…]*/g) || [clean];
@@ -724,7 +757,7 @@ listening = true;
 btnMic.classList.add("listening");
 document.getElementById("voiceBars").classList.add("show");
 btnMic.textContent = "⏺";
-setStatus('<span class="rec">● Mendengarkan…</span> ngomong sekarang, tap 🎤 lagi untuk berhenti.');
+setStatus('● Mendengarkan… ngomong sekarang, tap mikrofon lagi untuk berhenti.');
 };
 recognition.onresult = function(ev){
 var interim = "";
@@ -769,10 +802,12 @@ sendMessage(input.value, false);
 });
 btnSend.onclick = function(){ sendMessage(input.value, false); };
 document.getElementById("btnNew").onclick = function(){
+if(busyGuard()) return;
 if (synth) synth.cancel();
 newConv(); closeSidebarMobile();
 };
 document.getElementById("btnNewTop").onclick = function(){
+if(busyGuard()) return;
 if (synth) synth.cancel();
 newConv(); closeSidebarMobile();
 setStatus("Percakapan baru dibuat ✨");
@@ -858,7 +893,8 @@ if (busy) return;
 var c = ensureConv();
 var last = c.messages[c.messages.length - 1];
 if (!last || last.role === "user") return;
-c.messages.pop();
+if(last.type==="image"&&last.prompt){ sendMessage("Buatkan gambar "+last.prompt,false); return; }
+var popped=c.messages.pop();
 var lastUser = null;
 for (var i = c.messages.length - 1; i >= 0; i--) if (c.messages[i].role === "user") { lastUser = c.messages[i]; break; }
 if (!lastUser) { renderChat(); return; }
@@ -871,7 +907,7 @@ askApi(c).then(function(reply){
 typing.remove();
 busy = false; btnSend.disabled = false;
 document.getElementById("btnStopGen").classList.remove("show");
-if (stopRequested) { setStatus("Dihentikan ⏹"); renderChat(); return; }
+if (stopRequested) { c.messages.push(popped); saveConvs(); setStatus("Dihentikan — jawaban lama tetap ada."); renderChat(); return; }
 c.messages.push({ role: "ai", text: reply, ts: Date.now() });
 c.updated = Date.now(); saveConvs(); renderSidebar(); renderChat();
 setStatus("");
@@ -880,7 +916,8 @@ if (prefs.voice) speak(reply);
 typing.remove();
 busy = false; btnSend.disabled = false;
 document.getElementById("btnStopGen").classList.remove("show");
-setStatus("Gagal membuat ulang jawaban. Coba lagi ya.");
+c.messages.push(popped); saveConvs(); renderChat();
+setStatus("Gagal membuat ulang jawaban — jawaban lama tetap ada.");
 });
 }
 function editLastUser(){
@@ -907,7 +944,7 @@ statsEl.textContent = t.length ? ("• " + words + " kata • " + t.length + " k
 input.addEventListener("input", updateStats);
 
 document.addEventListener("keydown", function(e){
-if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); newConv(); }
+if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if(!busyGuard()) newConv(); }
 else if ((e.ctrlKey || e.metaKey) && e.key === "/") { e.preventDefault(); input.focus(); }
 else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "f") { e.preventDefault(); document.getElementById("btnGlobalSearch").click(); }
 else if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "s") { e.preventDefault(); document.getElementById("btnStats").click(); }
@@ -1013,17 +1050,19 @@ fileInput.onchange = function(){
 var f = fileInput.files && fileInput.files[0];
 fileInput.value = "";
 if (!f) return;
+if (busy) { setStatus("Tunggu jawaban selesai dulu, lalu unggah lagi ya."); return; }
 if (!isTextFile(f)) { setStatus("File \"" + f.name + "\" bukan file teks, jadi tidak dikirim. Yang bisa dibaca Xen AI cuma file teks (txt, md, csv, json, kode, log, dll). Gambar/video/zip/pdf belum bisa."); return; }
 if (f.size > 512 * 1024) { setStatus("File terlalu besar (maks. 512 KB untuk file teks)."); return; }
 var reader = new FileReader();
 reader.onload = function(){
 var raw = String(reader.result || "");
+if(raw.indexOf("\u0000")!==-1) raw=raw.replace(/\u0000/g,""); /* teks UTF-16 dari Notepad */
 if (looksBinaryText(raw)) { setStatus("Isi file \"" + f.name + "\" terdeteksi bukan teks (biner), jadi tidak dikirim ke chat."); return; }
 var content = raw.slice(0, 3500);
 sendMessage("Tolong baca file \"" + f.name + "\" ini dan bantu aku memahaminya:" + (raw.length > 3500 ? " (file dipotong 3500 karakter pertama)" : "") + "\n\n" + content, false);
 };
 reader.onerror = function(){ setStatus("File gagal dibaca."); };
-reader.readAsText(f);
+reader.readAsText(f.slice(0, 64*1024));
 };
 
 /* Galeri gambar lokal */
@@ -1072,6 +1111,7 @@ setTimeout(function(){ e.target.textContent = "📋 Kode"; }, 1500);
 /* ---------- Upgrade 50x: pengaturan, prompt library, status, PWA ---------- */
 document.getElementById("btnStopGen").onclick=function(){
 stopRequested=true;
+if(currentAbort) try{currentAbort.abort();}catch(e){}
 if (finishTyping) { stopRequested=false; finishTyping(); setStatus("Jawaban ditampilkan penuh ⏹"); }
 else setStatus("Menghentikan… jawaban yang datang akan dibuang.");
 document.getElementById("btnStopGen").classList.remove("show");
@@ -1099,6 +1139,7 @@ var importInput=document.getElementById("importInput");
 document.getElementById("btnImportJson").onclick=function(){ importInput.click(); };
 importInput.onchange=function(){
 var f=importInput.files&&importInput.files[0]; importInput.value=""; if(!f) return;
+if(f.size>2*1024*1024){ setStatus("File impor terlalu besar (maks. 2 MB)."); return; }
 var r=new FileReader();
 r.onload=function(){
 try{
@@ -1108,7 +1149,7 @@ if(!Array.isArray(list)||!list.length) throw new Error("format");
 var clean = [];
 list.forEach(function(c){
 if (!c || !Array.isArray(c.messages)) return;
-var msgs = c.messages.filter(function(m){ return m && (m.role === "user" || m.role === "ai" || m.role === "assistant"); }).map(function(m){
+var msgs = c.messages.slice(0,500).filter(function(m){ return m && (m.role === "user" || m.role === "ai" || m.role === "assistant"); }).map(function(m){
 var out = { role: m.role === "user" ? "user" : "ai", text: String(m.text || "").slice(0, 8000), ts: Number(m.ts) || Date.now() };
 if (m.type === "image" && typeof m.url === "string" && /^https:\/\//i.test(m.url)) { out.type = "image"; out.url = m.url; out.prompt = String(m.prompt || "").slice(0, 500); }
 if (m.bookmarked) out.bookmarked = true;
@@ -1127,10 +1168,15 @@ setStatus("Riwayat berhasil diimpor ⬆");
 r.readAsText(f);
 };
 document.getElementById("btnResetData").onclick=function(){
-if(!confirm("Hapus SEMUA percakapan dan pengaturan Xen AI di browser ini?")) return;
-localStorage.removeItem(LS_CONVS); localStorage.removeItem(LS_ACTIVE); localStorage.removeItem(LS_PREFS);
-conversations=[]; activeId=null; newConv();
-setStatus("Semua data direset 🧹");
+if(busyGuard()) return;
+if(!confirm("Hapus SEMUA percakapan, catatan, tugas, draft, dan pengaturan Xen AI di browser ini?")) return;
+[LS_CONVS,LS_ACTIVE,LS_PREFS,"xenai_todos_v1","xenai_notes_v1","xenai_draft_v1","xenai_tour_done","xenai_seen_premium200","xenai_seen_premium200200"].forEach(lsDel);
+conversations=[]; activeId=null; todos=[]; renderTodos();
+document.getElementById("notesArea").value=""; input.value="";
+prefs={ voice: true, theme: "dark", mode: "umum", model: "kilo", rate: 1.02, pitch: 1, voiceURI: "", continuous: false, fontSize: "0.98rem", typewriter: true, typeSpeed: 25, imgSize: "1024x1024", imgStyle: "", accent: "", wallpaper: "", particles: true, notifySound: false, dataSaver: false, userName: "", answerStyle: "", uiLang: "id", streaming: true, wakePhrase: false };
+modeSel.value="umum"; modelSel.value="kilo"; renderTheme(); renderVoiceBtn(); renderContBtn(); applyFont(); applyAccent(); applyWall(); applyParticles(); applyLang();
+newConv();
+setStatus("Semua data direset.");
 };
 
 var PROMPT_LIBRARY=[
@@ -1174,7 +1220,7 @@ dot.title=ok?("Server Xen AI online • "+(d.modes||[]).length+" mode"):"Server 
 dot.className="status-dot offline"; dot.querySelector("span").textContent="Offline";
 });
 }
-checkHealth(); setInterval(checkHealth, 60000);
+checkHealth(); setInterval(function(){ if(!document.hidden) checkHealth(); }, 60000);
 
 var deferredInstall=null;
 window.addEventListener("beforeinstallprompt",function(e){
@@ -1207,13 +1253,13 @@ c.messages.push({role:"user",text:userText,ts:Date.now()});
 c.messages.push({role:"ai",text:replyText,ts:Date.now()});
 if(c.title==="Chat baru") c.title=userText.slice(0,42);
 c.updated=Date.now(); saveConvs(); renderSidebar(); renderChat();
-input.value=""; try { localStorage.removeItem("xenai_draft_v1"); } catch(e){}
+input.value=""; try { lsDel("xenai_draft_v1"); } catch(e){}
 input.dispatchEvent(new Event("input", { bubbles: true }));
 autoGrow(); updateStats();
 if(prefs.notifySound) beep();
 }
-var todos=[]; try{ todos=JSON.parse(localStorage.getItem("xenai_todos_v1")||"[]"); }catch(e){}
-function saveTodos(){ localStorage.setItem("xenai_todos_v1",JSON.stringify(todos)); }
+var todos=[]; try{ var _t=JSON.parse(lsGet("xenai_todos_v1")||"[]"); if(Array.isArray(_t)) todos=_t.filter(function(x){return x&&typeof x.text==="string";}); }catch(e){}
+function saveTodos(){ lsSet("xenai_todos_v1",JSON.stringify(todos)); }
 function renderTodos(){
 var wrap=document.getElementById("todoList"); wrap.innerHTML="";
 if(!todos.length) wrap.innerHTML='<p style="color:var(--muted)">Belum ada tugas. Santai dulu ☕</p>';
@@ -1229,13 +1275,19 @@ row.appendChild(cb); row.appendChild(sp); row.appendChild(del); wrap.appendChild
 }
 function safeCalc(expr){
 if(!/^[0-9+\-*/().,%\s^]+$/.test(expr)) return null;
-try{
-var js=expr.replace(/,/g,".").replace(/\^/g,"**").replace(/%/g,"/100");
-js = js.replace(/\*\*(-?\d+(\.\d+)?)/g, "**($1)");
-js = js.replace(/(^|[(+\-*/])\s*-(\d+(\.\d+)?)\*\*\(([^)]+)\)/g, "$1-($2**($4))");
-var val=Function('"use strict";return('+js+')')();
-return (typeof val==="number"&&isFinite(val))?val:null;
-}catch(e){ return null; }
+var s=expr.replace(/,/g,".").replace(/\s+/g,""), pos=0;
+function peek(){ return s[pos]||""; }
+function parseExpr(){ var v=parseTerm(); while(peek()==="+"||peek()==="-"){ var op=s[pos++]; var r=parseTerm(); v=op==="+"?v+r:v-r; } return v; }
+function parseTerm(){ var v=parseUnary(); while(peek()==="*"||peek()==="/"){ var op=s[pos++]; var r=parseUnary(); v=op==="*"?v*r:v/r; } return v; }
+function parsePow(){ var v=parsePost(); if(peek()==="^"){ pos++; var e=parsePow(); v=Math.pow(v,e); } return v; }
+function parseUnary(){ if(peek()==="-"){ pos++; return -parseUnary(); } if(peek()==="+"){ pos++; return parseUnary(); } return parsePow(); }
+function parsePost(){ var v=parseAtom(); while(peek()==="%"){ pos++; v=v/100; } return v; }
+function parseAtom(){
+ if(peek()==="("){ pos++; var v=parseExpr(); if(peek()!==")") throw 0; pos++; return v; }
+ var m=s.slice(pos).match(/^\d+(\.\d+)?/); if(!m) throw 0; pos+=m[0].length; return parseFloat(m[0]);
+}
+try{ var val=parseExpr(); if(pos!==s.length) return null;
+ return (typeof val==="number"&&isFinite(val))?val:null; }catch(e){ return null; }
 }
 var UNITS={km:["m",1000],m:["cm",100],cm:["mm",10],kg:["g",1000],g:["mg",1000],l:["ml",1000],jam:["menit",60],menit:["detik",60],mb:["kb",1024],gb:["mb",1024]};
 function handleLocalCommand(text){
@@ -1295,9 +1347,12 @@ if(low==="/catatan"){ openModal("notesModal"); input.value=""; return true; }
 if(low==="/prompt"){ document.getElementById("btnPrompts").click(); input.value=""; return true; }
 return false;
 }
-function openModal(id){ document.getElementById(id).classList.add("open"); }
+var lastFocus=null;
+function openModal(id){ lastFocus=document.activeElement; var el=document.getElementById(id); el.classList.add("open");
+var f=el.querySelector("input,textarea,button"); if(f) setTimeout(function(){f.focus();},40); }
+function closeModal(el){ el.classList.remove("open"); if(lastFocus&&lastFocus.focus) lastFocus.focus(); }
 document.querySelectorAll("[data-close]").forEach(function(b){
-b.onclick=function(){ document.getElementById(b.getAttribute("data-close")).classList.remove("open"); };
+b.onclick=function(){ closeModal(document.getElementById(b.getAttribute("data-close"))); };
 });
 ["notesModal","todoModal","glossaryModal","aboutModal"].forEach(function(id){
 var el=document.getElementById(id);
@@ -1305,8 +1360,8 @@ el.addEventListener("click",function(e){ if(e.target===el) el.classList.remove("
 });
 document.getElementById("btnNotes").onclick=function(){ openModal("notesModal"); };
 var notesArea=document.getElementById("notesArea");
-notesArea.value=localStorage.getItem("xenai_notes_v1")||"";
-notesArea.addEventListener("input",function(){ localStorage.setItem("xenai_notes_v1",notesArea.value); });
+notesArea.value=lsGet("xenai_notes_v1")||"";
+notesArea.addEventListener("input",function(){ lsSet("xenai_notes_v1",notesArea.value); });
 document.getElementById("btnTodo").onclick=function(){ renderTodos(); openModal("todoModal"); };
 document.getElementById("btnAddTodo").onclick=function(){
 var inp=document.getElementById("todoInput");
@@ -1351,7 +1406,7 @@ var particlesChk=document.getElementById("particlesChk"); particlesChk.checked=p
 particlesChk.onchange=function(){ prefs.particles=particlesChk.checked; savePrefs(); applyParticles(); };
 var particleAnim=null, particleResizeBound=false;
 function applyParticles(){
-var cv=document.getElementById("particles"), on=prefs.particles!==false&&!prefs.dataSaver;
+var cv=document.getElementById("particles"), on=prefs.particles!==false&&!prefs.dataSaver&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 cv.style.display=on?"block":"none";
 if(particleAnim) cancelAnimationFrame(particleAnim);
 if(!on) return;
@@ -1361,6 +1416,7 @@ resize();
 if (!particleResizeBound) { particleResizeBound = true; addEventListener("resize", function(){ var c2=document.getElementById("particles"); if (c2) { c2.width=innerWidth; c2.height=innerHeight; } }); }
 for(var i=0;i<42;i++) pts.push({x:Math.random()*cv.width,y:Math.random()*cv.height,r:Math.random()*2+.6,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35});
 (function loop(){
+if(document.hidden){ particleAnim=requestAnimationFrame(loop); return; }
 ctx.clearRect(0,0,cv.width,cv.height);
 pts.forEach(function(pt){
 pt.x+=pt.vx; pt.y+=pt.vy;
@@ -1436,10 +1492,10 @@ applyLang();
 var streamChk=document.getElementById("streamChk"); streamChk.checked=prefs.streaming!==false;
 streamChk.onchange=function(){ prefs.streaming=streamChk.checked; savePrefs(); };
 /* banner update */
-if(!localStorage.getItem("xenai_seen_premium")) document.getElementById("updateBanner").classList.add("show");
+if(!lsGet("xenai_seen_premium200")) document.getElementById("updateBanner").classList.add("show");
 document.getElementById("btnCloseBanner").onclick=function(){
 document.getElementById("updateBanner").classList.remove("show");
-localStorage.setItem("xenai_seen_premium","1");
+lsSet("xenai_seen_premium200","1");
 };
 /* ukuran teks & kecepatan bicara cepat */
 var FONT_STEPS=["0.9rem","0.98rem","1.1rem","1.22rem"];
@@ -1459,11 +1515,6 @@ document.getElementById("rateRange").value=next;
 setStatus("Kecepatan bicara "+next+"×");
 };
 renderRateQuick();
-/* baca layar penuh: klik dua kali tombol Fokus */
-document.getElementById("btnReading").addEventListener("dblclick",function(){
-document.body.classList.toggle("reading-full");
-setStatus(document.body.classList.contains("reading-full")?"Mode baca layar penuh — klik dua kali 📖 untuk keluar.":"");
-});
 /* statistik penuh + pencapaian */
 function computeStats(){
 var msgs=0,words=0,imgs=0,stars=0,days={},modesUsed={};
@@ -1551,24 +1602,25 @@ document.getElementById("btnTourNext").textContent="Lanjut ➤";
 openModal("tourModal");
 }
 document.getElementById("btnTour").onclick=showTour;
+document.addEventListener("xen-enter-chat",function(){ if(!lsGet("xenai_tour_done")&&!conversations.some(function(c){return c.messages.length;})) setTimeout(showTour,700); });
 document.getElementById("btnTourNext").onclick=function(){
 tourStep++;
 if(tourStep>=TOUR.length){
 document.getElementById("tourModal").classList.remove("open");
-localStorage.setItem("xenai_tour_done","1");
+lsSet("xenai_tour_done","1");
 input.focus(); return;
 }
 document.getElementById("tourBody").innerHTML=TOUR[tourStep];
 if(tourStep===TOUR.length-1) document.getElementById("btnTourNext").textContent="Mulai ngobrol 🚀";
 };
-if(location.hash==="#chat" && !localStorage.getItem("xenai_tour_done") && !conversations.some(function(c){return c.messages.length;})){
+if(location.hash==="#chat" && !lsGet("xenai_tour_done") && !conversations.some(function(c){return c.messages.length;})){
 setTimeout(showTour, 900);
 }
 /* wake phrase "Xen" */
 var wakeRec=null;
 function stopWake(){ if(wakeRec){ try{wakeRec.onend=null; wakeRec.stop();}catch(e){} wakeRec=null; } }
 function startWake(){
-if(!Recognition || listening || busy) return;
+if(!prefs.wakePhrase || !Recognition || listening || busy) return;
 stopWake();
 wakeRec=new Recognition();
 wakeRec.lang="id-ID"; wakeRec.interimResults=true; wakeRec.continuous=true;
@@ -1581,7 +1633,7 @@ setStatus("👂 Xen dipanggil! Ngomong sekarang…");
 setTimeout(function(){ if(!listening) btnMic.click(); },250);
 }
 };
-wakeRec.onerror=function(){};
+wakeRec.onerror=function(ev){ if(ev&&(ev.error==="not-allowed"||ev.error==="service-not-allowed")){ prefs.wakePhrase=false; savePrefs(); var wc=document.getElementById("wakeChk"); if(wc)wc.checked=false; stopWake(); setStatus("Wake phrase mati: izin mikrofon ditolak browser."); } };
 wakeRec.onend=function(){ if(prefs.wakePhrase && !listening && !busy) setTimeout(startWake,1200); };
 try{ wakeRec.start(); }catch(e){}
 }
@@ -1591,7 +1643,8 @@ prefs.wakePhrase=wakeChk.checked; savePrefs();
 if(prefs.wakePhrase){ setStatus('👂 Wake phrase menyala: ucapkan "Xen" untuk mulai ngomong (butuh izin mikrofon, Chrome/Edge).'); startWake(); }
 else { stopWake(); setStatus("Wake phrase dimatikan."); }
 };
-if(prefs.wakePhrase) setTimeout(startWake,1500);
+/* wake phrase mulai setelah gestur pengguna pertama */
+document.addEventListener("pointerdown",function(){ if(prefs.wakePhrase) startWake(); },{once:true});
 
 /* ---------- Init ---------- */
 renderTheme();
@@ -1608,12 +1661,12 @@ var input=document.getElementById("input"),scroll=document.getElementById("chatS
 if(input){
 var cc=document.createElement("span");cc.id="charCount";cc.title="Jumlah karakter";
 var hint=document.getElementById("micHint");if(hint&&hint.parentNode)hint.parentNode.insertBefore(cc,hint.nextSibling);
-var draft=localStorage.getItem("xenai_draft_v1")||"";
+var draft="";try{draft=localStorage.getItem("xenai_draft_v1")||"";}catch(e){}
 if(draft&&!input.value){input.value=draft;input.dispatchEvent(new Event("input",{bubbles:true}));}
-function upd(){cc.textContent=input.value.length?input.value.length+"/4000":"";localStorage.setItem("xenai_draft_v1",input.value);}
+function upd(){cc.textContent=input.value.length?input.value.length+"/4000":"";try{localStorage.setItem("xenai_draft_v1",input.value);}catch(e){}}
 input.addEventListener("input",upd);upd();
 var send=document.getElementById("btnSend");
-if(send)send.addEventListener("click",function(){setTimeout(function(){if(!input.value)localStorage.removeItem("xenai_draft_v1");upd();},80);});
+if(send)send.addEventListener("click",function(){setTimeout(function(){if(!input.value)lsDel("xenai_draft_v1");upd();},80);});
 }
 var btn=document.createElement("button");btn.id="btnScrollBottom";btn.type="button";btn.textContent="↓";btn.title="Ke pesan terbaru";btn.setAttribute("aria-label","Ke pesan terbaru");
 document.body.appendChild(btn);
@@ -1622,18 +1675,12 @@ scroll.addEventListener("scroll",function(){btn.classList.toggle("show",scroll.s
 btn.addEventListener("click",function(){scroll.scrollTo({top:scroll.scrollHeight,behavior:"smooth"});});
 }
 function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)return navigator.clipboard.writeText(t);return new Promise(function(res,rej){var ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();try{document.execCommand("copy");res();}catch(err){rej(err);}ta.remove();});}
-document.addEventListener("dblclick",function(e){
-var b=e.target.closest?e.target.closest(".bubble"):null;if(!b)return;
-var t=b.innerText.trim();if(t)copyText(t).then(function(){
-var st=document.getElementById("statusLine");if(st){var old=st.textContent;st.textContent="Pesan disalin.";setTimeout(function(){st.textContent=old;},1600);}
-}).catch(function(){});
-});
 function greet(){
 var badge=document.querySelector(".hero .badge");if(!badge||badge.dataset.premium)return;badge.dataset.premium="1";
 var h=new Date().getHours(),g=h<4?"Selamat malam":h<11?"Selamat pagi":h<15?"Selamat siang":h<19?"Selamat sore":"Selamat malam";
 badge.textContent=g+" — 16 mode, streaming, siap dipakai";
 }
-new MutationObserver(greet).observe(document.getElementById("chatInner")||document.body,{childList:true,subtree:true});greet();
+var _go=new MutationObserver(function(){greet();var b=document.querySelector(".hero .badge");if(b&&b.dataset.premium)_go.disconnect();});_go.observe(document.getElementById("chatInner")||document.body,{childList:true,subtree:true});greet();
 })();
 
 ;
@@ -1653,13 +1700,17 @@ if(el)el.addEventListener("click",function(){setOpen(false);});
 })();
 
 ;
-/* UI bersih: buang emoji dari tombol & pilihan utama */
+/* UI bersih: buang emoji dari tombol & pilihan utama (per text-node, struktur span aman) */
 (function(){
-function clean(t){return t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B50}\u{203C}\u{2049}]/gu,"").replace(/\s{2,}/g," ").trim();}
+function clean(t){return t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{2B50}\u{203C}\u{2049}]/gu,"").replace(/\s{2,}/g," ");}
 document.querySelectorAll(".topbar button,.side-actions button,.btn-new,.composer-bar button,.update-banner button").forEach(function(b){
-var t=clean(b.textContent);if(t)b.textContent=t;});
-document.querySelectorAll("select option").forEach(function(o){o.textContent=clean(o.textContent);});
+ var walker=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(function(n){ n.nodeValue=clean(n.nodeValue); });
+});
+document.querySelectorAll("select option").forEach(function(o){o.textContent=clean(o.textContent).trim();});
 })();
+
 
 ;
 /* ===== PREMIUM: landing/portofolio, routing, ikon mode, 3D tilt ===== */
@@ -1701,8 +1752,7 @@ function setView(chat){
  document.body.classList.toggle("view-chat",chat);
  document.body.classList.toggle("view-landing",!chat);
  if(chat){var inp=document.getElementById("input");if(inp&&window.innerWidth>760)inp.focus();
-  if(!setView._tourChecked){setView._tourChecked=true;
-   try{if(!localStorage.getItem("xenai_tour_done")&&typeof conversations!=="undefined"&&!conversations.some(function(c){return c.messages.length;})&&typeof showTour==="function")setTimeout(showTour,700);}catch(e){}}}
+  if(!setView._tourChecked){setView._tourChecked=true;document.dispatchEvent(new Event("xen-enter-chat"));}}
  else{landing.scrollTop=0;}
 }
 function enterChat(mode){

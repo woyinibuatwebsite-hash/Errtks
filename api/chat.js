@@ -91,12 +91,14 @@ function buildPrompt(messages, mode, opts) {
     return who + ": " + text;
   });
   // Satu baris dengan pemisah " | " agar aman dimasukkan ke URL path.
-  return (system + " | Percakapan sejauh ini: " + lines.join(" | ") + " | Xen AI:").slice(0, 6000);
+  const conv = lines.join(" | ");
+  const tail = conv.length > 3500 ? conv.slice(-3500) : conv;
+  return (system + " | Percakapan sejauh ini: " + tail + " | Xen AI:").slice(0, 6000);
 }
 
 async function callKilo(messages, mode, opts) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30000);
+  const timer = setTimeout(() => controller.abort(), 20000);
   try {
     const res = await fetch("https://api.kilo.ai/api/gateway/chat/completions", {
       method: "POST",
@@ -169,7 +171,7 @@ async function callOVH(messages, mode, opts) {
 
 async function callHorde(messages, mode, opts) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 25000);
+  const timer = setTimeout(() => controller.abort(), 15000);
   const headers = {
     "Content-Type": "application/json",
     Authorization: "Bearer 0000000000",
@@ -243,7 +245,7 @@ function looksLikeError(text) {
   if (text.startsWith("{")) {
     try {
       const j = JSON.parse(text);
-      if (j && (j.success === false || j.error)) return true;
+      if (j && (j.success === false || (j.error && Object.keys(j).length <= 3))) return true;
     } catch (_) {
       /* bukan JSON, anggap teks biasa */
     }
@@ -254,7 +256,7 @@ function looksLikeError(text) {
 
 async function streamKilo(messages, mode, opts, res, state) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 45000);
+  const timer = setTimeout(() => controller.abort(), 35000);
   try {
     const upstream = await fetch("https://api.kilo.ai/api/gateway/chat/completions", {
       method: "POST",
@@ -300,6 +302,7 @@ async function streamKilo(messages, mode, opts, res, state) {
 }
 
 export default async function handler(req, res) {
+  res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") {
     res.status(405).json({ error: "Gunakan POST." });
     return;
@@ -329,9 +332,9 @@ export default async function handler(req, res) {
     totalChars -= messages[0].content.length;
     messages.shift();
   }
-  const mode = MODES[body.mode] ? body.mode : "umum";
+  const mode = Object.prototype.hasOwnProperty.call(MODES, body.mode) ? body.mode : "umum";
   const opts = {
-    name: typeof body.name === "string" ? body.name.slice(0, 40) : "",
+    name: typeof body.name === "string" ? body.name.replace(/["\\\n\r]/g, "").slice(0, 40) : "",
     style: ["singkat","detail","santai","formal"].includes(body.style) ? body.style : "",
     lang: body.lang === "en" ? "en" : "id",
   };
