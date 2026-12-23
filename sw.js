@@ -1,5 +1,5 @@
-// Xen AI service worker — Premium 200, network-first, cache hanya cadangan offline.
-const CACHE = "xen-ai-premium200";
+// Xen AI service worker — anti AI-slop, network-first, cache hanya cadangan offline.
+const CACHE = "xen-ai-antislop1";
 const SHELL = ["/", "/index.html", "/style.css", "/app.js", "/manifest.json", "/icon.svg", "/avatar.svg", "/404.html"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) =>

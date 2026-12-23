@@ -6,7 +6,7 @@ export default function handler(req, res) {
     ok: true,
     service: "Xen AI",
     creator: "Nelzz",
-    version: "premium200",
+    version: "antislop1",
     time: new Date().toISOString(),
     modes: ["umum","coding","penulis","guru","gambar","mikir","roleplay","terjemah","ringkas","ide","game","sehat","bisnis","musik","cerita","toxic"],
   });

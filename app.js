@@ -148,12 +148,12 @@ return html || "<p></p>";
 }
 
 var SUGGESTIONS = [
-"Halo Xen AI, kamu bisa apa aja?",
-"Buatkan caption lucu buat video animasi",
-"Jelaskan fotosintesis kayak ke anak SD",
-"Buatkan gambar kucing astronot di bulan",
-"Bantu aku bikin website portofolio",
-"Buatkan puisi pendek tentang hujan"
+"Xen, kamu bisa apa aja sih?",
+"Bikinin caption lucu buat video animasiku",
+"Jelasin fotosintesis kayak ke anak SD",
+"Gambarin kucing astronot di bulan dong",
+"Kodeku error, bantu benerin dong",
+"Roast aku dikit, jangan baper"
 ];
 
 function renderChat(){
@@ -163,9 +163,9 @@ if (!c.messages.length) {
 var hero = document.createElement("div");
 hero.className = "hero";
 hero.innerHTML =
-'<div class="hero-art"><img class="hero-avatar" src="/avatar.svg" alt="Logo Xen AI biru cerah" width="220" height="220"></div><span class="badge">Anime Edition — bisa diajak ngomong</span>' +
-'<h1>Halo, aku <span class="grad">Xen AI</span></h1>' +
-'<p>Yo! Tanya apa saja, minta dibuatkan gambar, atau tap tombol mikrofon dan ngomong langsung. Aku jawab pakai suara juga kalau toggle suara menyala.</p>';
+'<div class="hero-art"><img class="hero-avatar" src="/avatar.svg" alt="Logo Xen AI biru cerah" width="220" height="220"></div><span class="badge">buatan Nelzz · 16 mode · gratis</span>' +
+'<h1>Yo, aku <span class="grad">Xen</span>.</h1>' +
+'<p>Tanya apa aja, minta gambarin sesuatu, atau tap Mic dan ngomong langsung. Lagi pengin di-roast? Pindah ke mode Toxic di atas.</p>';
 var chips = document.createElement("div");
 chips.className = "chips";
 SUGGESTIONS.forEach(function(s){
@@ -186,7 +186,7 @@ var row = document.createElement("div");
 row.className = "row " + (m.role === "user" ? "user" : "ai");
 var av = document.createElement("div");
 av.className = "avatar";
-if(m.role==="user"){av.textContent="👑";}else{av.innerHTML='<img src="/avatar.svg" alt="" width="36" height="36">';}
+if(m.role==="user"){av.textContent="lu";}else{av.innerHTML='<img src="/avatar.svg" alt="" width="36" height="36">';}
 var bubble = document.createElement("div");
 bubble.className = "bubble";
 var who = document.createElement("span");
@@ -756,7 +756,7 @@ recognition.onstart = function(){
 listening = true;
 btnMic.classList.add("listening");
 document.getElementById("voiceBars").classList.add("show");
-btnMic.textContent = "⏺";
+btnMic.textContent = "Rec";
 setStatus('● Mendengarkan… ngomong sekarang, tap mikrofon lagi untuk berhenti.');
 };
 recognition.onresult = function(ev){
@@ -775,7 +775,7 @@ recognition.onend = function(){
 listening = false;
 btnMic.classList.remove("listening");
 document.getElementById("voiceBars").classList.remove("show");
-btnMic.textContent = "🎤";
+btnMic.textContent = "Mic";
 var t = input.value.trim();
 if (t) { setStatus(""); sendMessage(t, true); }
 else {
@@ -829,11 +829,11 @@ modeSel.value = prefs.mode || "umum";
 modelSel.value = prefs.model || "";
 modeSel.onchange = function(){
 prefs.mode = modeSel.value; savePrefs();
-var labels = { umum: "💬 Mode Umum", coding: "💻 Mode Coding", penulis: "✍️ Mode Penulis", guru: "🎓 Mode Guru", gambar: "🎨 Mode Buat Gambar — ketik deskripsi gambarnya", mikir: "🧠 Mode Mikir Mendalam", roleplay: "🎭 Mode Roleplay", terjemah: "🌐 Mode Penerjemah", ringkas: "📝 Mode Ringkas", ide: "💡 Mode Ide Konten", game: "🎮 Mode Teman Mabar", sehat: "🩺 Mode Tanya Sehat — info umum, bukan pengganti dokter", bisnis: "💰 Mode Bisnis & Uang", musik: "🎵 Mode Lirik & Musik", cerita: "📚 Mode Cerita & Dongeng", toxic: "🔥 Mode Toxic — siap-siap di-roast, woy" };
+var labels = { umum: "Mode Umum", coding: "Mode Coding", penulis: "Mode Penulis", guru: "Mode Guru", gambar: "Mode Buat Gambar — ketik deskripsi gambarnya", mikir: "Mode Mikir Mendalam", roleplay: "Mode Roleplay", terjemah: "Mode Penerjemah", ringkas: "Mode Ringkas", ide: "Mode Ide Konten", game: "Mode Teman Mabar", sehat: "Mode Tanya Sehat — info umum, bukan pengganti dokter", bisnis: "Mode Bisnis & Uang", musik: "Mode Lirik & Musik", cerita: "Mode Cerita & Dongeng", toxic: "Mode Toxic — siap-siap di-roast, woy" };
 setStatus(labels[prefs.mode] || "");
 input.placeholder = prefs.mode === "gambar"
 ? "Deskripsikan gambar yang mau dibuat…"
-: "Ketik pesan ke Xen AI… atau tap 🎤 lalu ngomong";
+: "Ketik di sini… atau tap Mic lalu ngomong";
 input.focus();
 };
 modelSel.onchange = function(){ prefs.model = modelSel.value; savePrefs(); };
@@ -1170,7 +1170,7 @@ r.readAsText(f);
 document.getElementById("btnResetData").onclick=function(){
 if(busyGuard()) return;
 if(!confirm("Hapus SEMUA percakapan, catatan, tugas, draft, dan pengaturan Xen AI di browser ini?")) return;
-[LS_CONVS,LS_ACTIVE,LS_PREFS,"xenai_todos_v1","xenai_notes_v1","xenai_draft_v1","xenai_tour_done","xenai_seen_premium200","xenai_seen_premium200200"].forEach(lsDel);
+[LS_CONVS,LS_ACTIVE,LS_PREFS,"xenai_todos_v1","xenai_notes_v1","xenai_draft_v1","xenai_tour_done","xenai_seen_premium200","xenai_seen_premium200200","xenai_seen_antislop"].forEach(lsDel);
 conversations=[]; activeId=null; todos=[]; renderTodos();
 document.getElementById("notesArea").value=""; input.value="";
 prefs={ voice: true, theme: "dark", mode: "umum", model: "kilo", rate: 1.02, pitch: 1, voiceURI: "", continuous: false, fontSize: "0.98rem", typewriter: true, typeSpeed: 25, imgSize: "1024x1024", imgStyle: "", accent: "", wallpaper: "", particles: true, notifySound: false, dataSaver: false, userName: "", answerStyle: "", uiLang: "id", streaming: true, wakePhrase: false };
@@ -1481,10 +1481,10 @@ var langSel=document.getElementById("langSel"); langSel.value=prefs.uiLang||"id"
 function applyLang(){
 var en=prefs.uiLang==="en";
 document.documentElement.lang=en?"en":"id";
-input.placeholder=en?"Type a message… /hitung 12*8 • /gambar cat • or tap 🎤":"Ketik pesan… /hitung 12*8 • /gambar kucing • /baru • atau tap 🎤";
+input.placeholder=en?"Type here… try /hitung 12*8 or /gambar cat":"Ketik di sini… coba /hitung 12*8 atau /gambar kucing";
 btnSend.textContent=en?"Send ➤":"Kirim ➤";
 document.getElementById("btnNewTop").innerHTML=en?'＋ New<span class="btn-label-full"> Chat</span>':'＋ Bikin<span class="btn-label-full"> Percakapan</span>';
-document.getElementById("btnDeleteTop").innerHTML=en?'🗑<span class="btn-label-full"> Delete Chat</span>':'🗑<span class="btn-label-full"> Hapus Percakapan</span>';
+document.getElementById("btnDeleteTop").innerHTML=en?'Delete<span class="btn-label-full"> chat</span>':'Hapus<span class="btn-label-full"> percakapan</span>';
 document.getElementById("btnNew").textContent=en?"＋ New Chat":"＋ Bikin Percakapan";
 }
 langSel.onchange=function(){ prefs.uiLang=langSel.value; savePrefs(); applyLang(); };
@@ -1492,10 +1492,10 @@ applyLang();
 var streamChk=document.getElementById("streamChk"); streamChk.checked=prefs.streaming!==false;
 streamChk.onchange=function(){ prefs.streaming=streamChk.checked; savePrefs(); };
 /* banner update */
-if(!lsGet("xenai_seen_premium200")) document.getElementById("updateBanner").classList.add("show");
+if(!lsGet("xenai_seen_antislop")) document.getElementById("updateBanner").classList.add("show");
 document.getElementById("btnCloseBanner").onclick=function(){
 document.getElementById("updateBanner").classList.remove("show");
-lsSet("xenai_seen_premium200","1");
+lsSet("xenai_seen_antislop","1");
 };
 /* ukuran teks & kecepatan bicara cepat */
 var FONT_STEPS=["0.9rem","0.98rem","1.1rem","1.22rem"];
@@ -1590,9 +1590,9 @@ setTimeout(function(){ window.print(); },150);
 };
 /* tur onboarding */
 var TOUR=[
-"👋 Halo! Aku <b>Xen AI</b>, buatan <b>Nelzz</b> 👑. Ada <b>16 mode</b>: Umum, Coding, Guru, Gambar, Sehat, Bisnis, Musik, Cerita, sampai 🔥 Toxic.",
-"🎤 Tap mikrofon buat ngomong langsung, dan aku bisa jawab pakai suara. Coba juga perintah <b>/hitung 12*8</b> atau <b>/gambar kucing astronot</b>.",
-"⭐ Tandai jawaban bagus pakai Bintang, cari semua chat pakai 🌐, dan atur nama panggilan + gaya jawaban di ⚙️ Pengaturan. Selamat ngobrol!"
+"Yo, aku <b>Xen</b>, buatan <b>Nelzz</b>. Ada <b>16 mode</b>: Umum, Coding, Guru, Gambar, Sehat, Bisnis, Musik, Cerita, sampai Toxic.",
+"Tap <b>Mic</b> buat ngomong langsung, Xen bisa jawab pakai suara. Coba juga <b>/hitung 12*8</b> atau <b>/gambar kucing astronot</b>.",
+"Tandai jawaban bagus pakai Bintang. Nama panggilan dan gaya jawaban bisa diatur di Pengaturan, di dalam ⋯ Menu. Gas ngobrol."
 ];
 var tourStep=0;
 function showTour(){
@@ -1611,7 +1611,7 @@ lsSet("xenai_tour_done","1");
 input.focus(); return;
 }
 document.getElementById("tourBody").innerHTML=TOUR[tourStep];
-if(tourStep===TOUR.length-1) document.getElementById("btnTourNext").textContent="Mulai ngobrol 🚀";
+if(tourStep===TOUR.length-1) document.getElementById("btnTourNext").textContent="Gas ngobrol";
 };
 if(location.hash==="#chat" && !lsGet("xenai_tour_done") && !conversations.some(function(c){return c.messages.length;})){
 setTimeout(showTour, 900);
@@ -1678,7 +1678,7 @@ function copyText(t){if(navigator.clipboard&&navigator.clipboard.writeText)retur
 function greet(){
 var badge=document.querySelector(".hero .badge");if(!badge||badge.dataset.premium)return;badge.dataset.premium="1";
 var h=new Date().getHours(),g=h<4?"Selamat malam":h<11?"Selamat pagi":h<15?"Selamat siang":h<19?"Selamat sore":"Selamat malam";
-badge.textContent=g+" — 16 mode, streaming, siap dipakai";
+badge.textContent=g+" — mau nanya apa hari ini?";
 }
 var _go=new MutationObserver(function(){greet();var b=document.querySelector(".hero .badge");if(b&&b.dataset.premium)_go.disconnect();});_go.observe(document.getElementById("chatInner")||document.body,{childList:true,subtree:true});greet();
 })();
@@ -1719,21 +1719,21 @@ var landing=document.getElementById("landing");
 if(!landing)return;
 var MODES=[
 ["umum","i-chat","Umum","Ngobrol santai, tanya apa aja."],
-["coding","i-code","Coding","Bantu nulis, debug, dan jelasin kode."],
-["penulis","i-pen","Penulis","Cerita, esai, caption, sampai puisi."],
-["guru","i-book","Guru","Jelasin pelajaran pelan-pelan."],
-["gambar","i-image","Buat Gambar","Generate gambar dari prompt kamu."],
-["mikir","i-brain","Mikir Mendalam","Bedah masalah langkah demi langkah."],
-["roleplay","i-mask","Roleplay","Main peran jadi karakter apa pun."],
-["terjemah","i-globe","Penerjemah","Terjemah antar bahasa dengan natural."],
-["ringkas","i-list","Ringkas","Teks panjang jadi poin penting."],
-["ide","i-bulb","Ide Konten","Ide video, hook, dan skrip konten."],
-["game","i-game","Teman Mabar","Strategi game dan teman tongkrongan."],
-["sehat","i-heart","Tanya Sehat","Info kesehatan umum, bukan pengganti dokter."],
-["bisnis","i-coin","Bisnis & Uang","Ide usaha, marketing, dan keuangan."],
-["musik","i-music","Lirik & Musik","Bikin lirik dan bahas musik."],
-["cerita","i-story","Cerita & Dongeng","Dongeng dan cerita sebelum tidur."],
-["toxic","i-flame","Toxic","Galak, sarkas, nge-roast — tetap benar."]];
+["coding","i-code","Coding","Kode error? Sini, kita bedah bareng."],
+["penulis","i-pen","Penulis","Caption, cerita, puisi — gas."],
+["guru","i-book","Guru","Pelajaran susah dijelasin pelan-pelan."],
+["gambar","i-image","Buat Gambar","Tulis maunya apa, Xen gambarin."],
+["mikir","i-brain","Mikir Mendalam","Masalah ruwet diurai satu-satu."],
+["roleplay","i-mask","Roleplay","Xen jadi karakter apa pun maumu."],
+["terjemah","i-globe","Penerjemah","Terjemahin tanpa kaku kayak kamus."],
+["ringkas","i-list","Ringkas","Teks panjang, poinnya aja."],
+["ide","i-bulb","Ide Konten","Ide video dan hook biar nggak skip."],
+["game","i-game","Teman Mabar","Teman mabar dan bahas strategi."],
+["sehat","i-heart","Tanya Sehat","Info sehat umum. Bukan dokter ya."],
+["bisnis","i-coin","Bisnis & Uang","Ide jualan dan atur duit."],
+["musik","i-music","Lirik & Musik","Lirik lagu dan obrolan musik."],
+["cerita","i-story","Cerita & Dongeng","Dongeng sebelum tidur."],
+["toxic","i-flame","Toxic","Galak, sarkas, nge-roast. Tetap bener."]];
 var grid=document.getElementById("lpModeGrid");
 if(grid){
  grid.classList.add("lp-mode-grid-keep");
@@ -1792,7 +1792,7 @@ document.querySelectorAll(".reveal").forEach(function(el){
 /* 3D: tilt kartu + parallax logo X (pointer halus saja, ringan di HP) */
 var fine=window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 if(fine&&!reduced()){
- document.querySelectorAll(".tilt").forEach(function(card){
+ document.querySelectorAll(".tilt:not(.lp-mode)").forEach(function(card){
   card.addEventListener("pointermove",function(e){
    var r=card.getBoundingClientRect();
    var x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;

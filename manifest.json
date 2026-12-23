@@ -1,14 +1,14 @@
 {
-  "name": "Xen AI — Premium Anime Edition",
+  "name": "Xen AI — buatan Nelzz",
   "short_name": "Xen AI",
-  "description": "Xen AI Premium 200: 16 mode AI berbahasa Indonesia, streaming, suara, gambar, dan bisa di-install. Dibuat oleh Nelzz.",
+  "description": "Xen AI: chat AI bahasa Indonesia 16 mode buatan Nelzz. Gratis, tanpa login, bisa di-install.",
   "lang": "id",
   "id": "/",
   "start_url": "/#chat",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#07182e",
-  "theme_color": "#07182e",
+  "background_color": "#e8f6ff",
+  "theme_color": "#19a7ff",
   "icons": [
     {
       "src": "icon.svg",
