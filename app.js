@@ -984,17 +984,41 @@ setStatus("Mode ngobrol dimatikan.");
 };
 renderContBtn();
 
-/* Unggah file teks */
+/* Unggah file teks — hanya file teks yang diterima.
+   File biner (gambar/video/audio/zip/pdf/dll) ditolak supaya tidak
+   terkirim sebagai teks acak rusak (mojibake) ke chat. */
+var TEXT_FILE_EXTS = ["txt","md","markdown","csv","tsv","json","jsonl","js","mjs","cjs","ts","tsx","jsx","html","htm","css","scss","py","java","c","h","cpp","cc","hpp","cs","go","rs","php","rb","sh","bash","log","xml","yml","yaml","toml","ini","cfg","env","sql","svg"];
+function isTextFile(f){
+var name = String(f.name || "").toLowerCase();
+var dot = name.lastIndexOf(".");
+var ext = dot > 0 ? name.slice(dot + 1) : "";
+if (TEXT_FILE_EXTS.indexOf(ext) !== -1) return true;
+var type = String(f.type || "").toLowerCase();
+if (/^(image|video|audio|font)\//.test(type)) return false;
+if (/zip|pdf|octet-stream|executable|compressed|archive|msword|officedocument|spreadsheet|presentation/.test(type)) return false;
+return type.indexOf("text/") === 0 || type === "application/json" || type === "application/xml" || type === "application/javascript";
+}
+function looksBinaryText(s){
+if (!s) return false;
+var sample = s.slice(0, 4000), bad = 0;
+for (var i = 0; i < sample.length; i++){
+var code = sample.charCodeAt(i);
+if (code === 0 || code === 0xFFFD || (code < 32 && code !== 9 && code !== 10 && code !== 13)) bad++;
+}
+return bad > 0 && bad / sample.length > 0.01;
+}
 var fileInput = document.getElementById("fileInput");
 document.getElementById("btnAttach").onclick = function(){ fileInput.click(); };
 fileInput.onchange = function(){
 var f = fileInput.files && fileInput.files[0];
 fileInput.value = "";
 if (!f) return;
+if (!isTextFile(f)) { setStatus("File \"" + f.name + "\" bukan file teks, jadi tidak dikirim. Yang bisa dibaca Xen AI cuma file teks (txt, md, csv, json, kode, log, dll). Gambar/video/zip/pdf belum bisa."); return; }
 if (f.size > 512 * 1024) { setStatus("File terlalu besar (maks. 512 KB untuk file teks)."); return; }
 var reader = new FileReader();
 reader.onload = function(){
 var raw = String(reader.result || "");
+if (looksBinaryText(raw)) { setStatus("Isi file \"" + f.name + "\" terdeteksi bukan teks (biner), jadi tidak dikirim ke chat."); return; }
 var content = raw.slice(0, 3500);
 sendMessage("Tolong baca file \"" + f.name + "\" ini dan bantu aku memahaminya:" + (raw.length > 3500 ? " (file dipotong 3500 karakter pertama)" : "") + "\n\n" + content, false);
 };
