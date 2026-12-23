@@ -1412,10 +1412,10 @@ applyLang();
 var streamChk=document.getElementById("streamChk"); streamChk.checked=prefs.streaming!==false;
 streamChk.onchange=function(){ prefs.streaming=streamChk.checked; savePrefs(); };
 /* banner update */
-if(!localStorage.getItem("xenai_seen_anime")) document.getElementById("updateBanner").classList.add("show");
+if(!localStorage.getItem("xenai_seen_premium")) document.getElementById("updateBanner").classList.add("show");
 document.getElementById("btnCloseBanner").onclick=function(){
 document.getElementById("updateBanner").classList.remove("show");
-localStorage.setItem("xenai_seen_anime","1");
+localStorage.setItem("xenai_seen_premium","1");
 };
 /* ukuran teks & kecepatan bicara cepat */
 var FONT_STEPS=["0.9rem","0.98rem","1.1rem","1.22rem"];
@@ -1537,7 +1537,7 @@ input.focus(); return;
 document.getElementById("tourBody").innerHTML=TOUR[tourStep];
 if(tourStep===TOUR.length-1) document.getElementById("btnTourNext").textContent="Mulai ngobrol 🚀";
 };
-if(!localStorage.getItem("xenai_tour_done") && !conversations.some(function(c){return c.messages.length;})){
+if(location.hash==="#chat" && !localStorage.getItem("xenai_tour_done") && !conversations.some(function(c){return c.messages.length;})){
 setTimeout(showTour, 900);
 }
 /* wake phrase "Xen" */
@@ -1635,4 +1635,105 @@ function clean(t){return t.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F
 document.querySelectorAll(".topbar button,.side-actions button,.btn-new,.composer-bar button,.update-banner button").forEach(function(b){
 var t=clean(b.textContent);if(t)b.textContent=t;});
 document.querySelectorAll("select option").forEach(function(o){o.textContent=clean(o.textContent);});
+})();
+
+;
+/* ===== PREMIUM: landing/portofolio, routing, ikon mode, 3D tilt ===== */
+(function(){
+var landing=document.getElementById("landing");
+if(!landing)return;
+var MODES=[
+["umum","i-chat","Umum","Ngobrol santai, tanya apa aja."],
+["coding","i-code","Coding","Bantu nulis, debug, dan jelasin kode."],
+["penulis","i-pen","Penulis","Cerita, esai, caption, sampai puisi."],
+["guru","i-book","Guru","Jelasin pelajaran pelan-pelan."],
+["gambar","i-image","Buat Gambar","Generate gambar dari prompt kamu."],
+["mikir","i-brain","Mikir Mendalam","Bedah masalah langkah demi langkah."],
+["roleplay","i-mask","Roleplay","Main peran jadi karakter apa pun."],
+["terjemah","i-globe","Penerjemah","Terjemah antar bahasa dengan natural."],
+["ringkas","i-list","Ringkas","Teks panjang jadi poin penting."],
+["ide","i-bulb","Ide Konten","Ide video, hook, dan skrip konten."],
+["game","i-game","Teman Mabar","Strategi game dan teman tongkrongan."],
+["sehat","i-heart","Tanya Sehat","Info kesehatan umum, bukan pengganti dokter."],
+["bisnis","i-coin","Bisnis & Uang","Ide usaha, marketing, dan keuangan."],
+["musik","i-music","Lirik & Musik","Bikin lirik dan bahas musik."],
+["cerita","i-story","Cerita & Dongeng","Dongeng dan cerita sebelum tidur."],
+["toxic","i-flame","Toxic","Galak, sarkas, nge-roast — tetap benar."]];
+var grid=document.getElementById("lpModeGrid");
+if(grid){
+ grid.classList.add("lp-mode-grid-keep");
+ MODES.forEach(function(m){
+  var b=document.createElement("button");
+  b.type="button";b.className="lp-card lp-mode tilt reveal";b.dataset.mode=m[0];
+  b.setAttribute("aria-label","Masuk chat mode "+m[2]);
+  b.innerHTML='<svg class="ic" aria-hidden="true"><use href="#'+m[1]+'"/></svg><h3></h3><p></p>';
+  b.querySelector("h3").textContent=m[2];
+  b.querySelector("p").textContent=m[3];
+  b.addEventListener("click",function(){enterChat(m[0]);});
+  grid.appendChild(b);
+ });
+}
+function setView(chat){
+ document.body.classList.toggle("view-chat",chat);
+ document.body.classList.toggle("view-landing",!chat);
+ if(chat){var inp=document.getElementById("input");if(inp&&window.innerWidth>760)inp.focus();
+  if(!setView._tourChecked){setView._tourChecked=true;
+   try{if(!localStorage.getItem("xenai_tour_done")&&typeof conversations!=="undefined"&&!conversations.some(function(c){return c.messages.length;})&&typeof showTour==="function")setTimeout(showTour,700);}catch(e){}}}
+ else{landing.scrollTop=0;}
+}
+function enterChat(mode){
+ if(mode){
+  var sel=document.getElementById("modeSel");
+  if(sel&&sel.value!==mode){sel.value=mode;sel.dispatchEvent(new Event("change",{bubbles:true}));}
+ }
+ if(location.hash!=="#chat")history.pushState(null,"","#chat");
+ setView(true);
+}
+function goHome(){
+ if(location.hash!=="#beranda")history.pushState(null,"","#beranda");
+ setView(false);
+}
+document.querySelectorAll("[data-enter-chat]").forEach(function(el){
+ el.addEventListener("click",function(){enterChat(null);});
+});
+document.querySelectorAll("[data-go]").forEach(function(el){
+ el.addEventListener("click",function(e){
+  e.preventDefault();
+  var t=document.getElementById(el.dataset.go);
+  if(t)t.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"});
+ });
+});
+var home=document.getElementById("btnHome");
+if(home)home.addEventListener("click",goHome);
+window.addEventListener("hashchange",function(){setView(location.hash==="#chat");});
+setView(location.hash==="#chat");
+/* reveal saat scroll */
+function reduced(){return window.matchMedia("(prefers-reduced-motion: reduce)").matches;}
+var io=("IntersectionObserver" in window&&!reduced())?new IntersectionObserver(function(es){
+ es.forEach(function(en){if(en.isIntersecting){en.target.classList.add("in");io.unobserve(en.target);}});
+},{root:landing,threshold:.12}):null;
+document.querySelectorAll(".reveal").forEach(function(el){
+ if(io)io.observe(el);else el.classList.add("in");
+});
+/* 3D: tilt kartu + parallax logo X (pointer halus saja, ringan di HP) */
+var fine=window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+if(fine&&!reduced()){
+ document.querySelectorAll(".tilt").forEach(function(card){
+  card.addEventListener("pointermove",function(e){
+   var r=card.getBoundingClientRect();
+   var x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+   card.style.transform="perspective(900px) rotateY("+(x*10).toFixed(2)+"deg) rotateX("+(-y*10).toFixed(2)+"deg) translateY(-3px)";
+  });
+  card.addEventListener("pointerleave",function(){card.style.transform="";});
+ });
+ var stage=document.querySelector(".lp-stage"),x3d=document.getElementById("lpX3d");
+ if(stage&&x3d){
+  stage.addEventListener("pointermove",function(e){
+   var r=stage.getBoundingClientRect();
+   var x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+   x3d.style.transform="rotateY("+(x*22).toFixed(2)+"deg) rotateX("+(-y*18).toFixed(2)+"deg)";
+  });
+  stage.addEventListener("pointerleave",function(){x3d.style.transform="";});
+ }
+}
 })();
